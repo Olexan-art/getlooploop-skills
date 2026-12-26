@@ -33,7 +33,7 @@ Some agents have no internet in the shell (cloud sandboxes such as Codex in the 
 
 ## Limits
 
-- 1 public URL per reading; at most 5 in compare mode, read one after another.
+- 1 public URL per reading; at most 5 in compare mode. Up to 4 are read at the same time; pages of one host are read one after another, half a second apart. A page that fails does not stop the others.
 - The guard refuses localhost, private and link-local addresses, hostnames without a dot, non-standard ports and anything not http(s). It checks every redirect hop (at most 5), for the page and robots.txt.
 - No login, no cookies: a page behind a sign-in is read as an anonymous visitor sees it.
 - No Accept-Language is sent. A site that picks a language by location can answer in another language; then pass the URL with its language parameter.

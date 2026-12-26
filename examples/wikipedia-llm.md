@@ -1,12 +1,6 @@
 # Vectorscope reading: Large language model - Wikipedia
 
-> **Same for everyone.** The fetch, the text extraction, the cut (at h2 headings, then 2,000-character windows), the 26-passage cap, robots.txt and the automatic checks are scripts: identical whichever model runs the skill.
->
-> **Your model's judgement.** The groups, their names, the rewrite plan, the query test and the facts are the reading of the model that ran this skill (model not stated by the agent). Another model may group a little differently. For the embedding-based reading with the map, run the page at https://www.getlooploop.com/vectorscope.
->
-> **Not any assistant's pipeline.** ChatGPT, Gemini, Perplexity, Copilot and others use their own crawlers, cuts and embeddings, and do not publish them. The principle is the same (fetch → text → passages → retrieval); the details differ. This reading is a working model of a typical retriever, not a copy of any one of them; the 26-passage cap is this tool's.
->
-> **Three kinds of number.** Every section and number carries a marker: `measured` is what the parser saw, `derived` is computed from it by a fixed formula, `judgement` is the agent's reading. *How each number is computed*, at the end, gives every formula.
+**Result:** A page contributes at most 26 passages, and this one filled every slot: 55,001 characters at the end of it are not indexed and cannot be retrieved to answer anything.
 
 | | |
 |---|---|
@@ -383,7 +377,13 @@ The passages hold 41,850 characters in all: 39,111 unique, plus 2,686 of overlap
 
 ---
 
-A page contributes at most 26 passages, and this one filled every slot: 55,001 characters at the end of it are not indexed and cannot be retrieved to answer anything.
+> **Same for everyone.** The fetch, the text extraction, the cut (at h2 headings, then 2,000-character windows), the 26-passage cap, robots.txt and the automatic checks are scripts: identical whichever model runs the skill.
+>
+> **Your model's judgement.** The groups, their names, the rewrite plan, the query test and the facts are the reading of the model that ran this skill (model not stated by the agent). Another model may group a little differently. For the embedding-based reading with the map, run the page at https://www.getlooploop.com/vectorscope.
+>
+> **Not any assistant's pipeline.** ChatGPT, Gemini, Perplexity, Copilot and others use their own crawlers, cuts and embeddings, and do not publish them. The principle is the same (fetch → text → passages → retrieval); the details differ. This reading is a working model of a typical retriever, not a copy of any one of them; the 26-passage cap is this tool's.
+>
+> **Three kinds of number.** Every section and number carries a marker: `measured` is what the parser saw, `derived` is computed from it by a fixed formula, `judgement` is the agent's reading. *How each number is computed*, at the end, gives every formula.
 
 This is a preview of the machine's view, not a guarantee of what any assistant does with it: it does not establish that any assistant has indexed the page, and each system chunks, embeds and caps in its own way.
 

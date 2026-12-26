@@ -2,7 +2,7 @@
 
 # Skille GetLoopLoop
 
-Skill Vectorscope **2.116**. Wersje liczymy w tysięcznych (2.101, 2.102, …), więc pierwsza liczba zmienia się tylko przy zmianie niezgodnej wstecz.
+Skill Vectorscope **2.117**. Wersje liczymy w tysięcznych (2.101, 2.102, …), więc pierwsza liczba zmienia się tylko przy zmianie niezgodnej wstecz.
 
 Agent Skills od [GetLoopLoop](https://www.getlooploop.com) dla claude.ai i aplikacji Claude na komputer, Claude Code, Codex, opencode, Hermes Agent i innych agentów, które wczytują skille w formacie `SKILL.md`.
 
@@ -22,22 +22,22 @@ Nie ustala pozycji Twojej strony, nie rozstrzyga, kto ją napisał, i nie przewi
 ## Funkcje
 
 - **Odczyt oczami maszyny:** dokładnie te same pobieranie, wyodrębnianie, podział na fragmenty i limit 26 fragmentów co w działającym narzędziu; ile słów zostaje, na ile fragmentów się dzielą, co wypada poza limit.
-- **Zmierzono, obliczono, ocena:** każda sekcja i każda liczba ma etykietę mówiącą, czy zmierzył ją parser, wyliczył stały wzór, czy oszacował agent; eksport dzieli się w ten sam sposób na `measured` i `judgement`.
-- **Na ile tekst brzmi jak wygenerowany** (2.111, ostatnia rozwinięta sekcja, nad *Dokąd trafia tekst*): wskaźnik szablonowości z [PatternScope](https://www.getlooploop.com/patternscope) GetLoopLoop liczony dla tekstu strony (oklepane frazy, powtarzalna budowa zdań, zdania zaczynające się tak samo, twierdzenia bez żadnej liczby ani nazwy; reguły narzędzia webowego, z dwiema poprawkami na całą stronę zamiast wklejonego tekstu, dla angielskiego, ukraińskiego i hiszpańskiego), obok niego słowa, których modele językowe nadużywają, oraz test podmiany wykonany przez agenta: które fragmenty pasowałyby do strony konkurencji po samej zmianie nazwy. Fragment po fragmencie, z ustaleniami stojącymi za każdym punktem; tam, gdzie skrypt i agent się nie zgadzają, pokazane są oba wyniki. Blok nie wykrywa autorstwa i mówi to wprost.
-- **Dokąd trafia tekst** (na końcu raportu, zwinięte pod wierszem z liczbą znaków poza limitem): kaskada znaków od surowego HTML do fragmentów (usunięte przez czyszczenie, zachowane, we fragmentach bez podwójnego liczenia zakładek, poza limitem), tabela tego, co czyszczenie usunęło i dlaczego (element, jego ścieżka CSS, liczba znaków, początek tekstu) oraz mapa tego, ile z każdej sekcji trafiło do fragmentu.
+- **Zmierzono, obliczono, ocena:** każda sekcja ma etykietę, a każda liczba ma ją pod swoim „?”; etykieta mówi, czy zmierzył ją parser, wyliczył stały wzór, czy oszacował agent; eksport dzieli się w ten sam sposób na `measured` i `judgement`.
+- **Na ile tekst brzmi jak wygenerowany** (2.111): wskaźnik szablonowości z [PatternScope](https://www.getlooploop.com/patternscope) GetLoopLoop liczony dla tekstu strony (oklepane frazy, powtarzalna budowa zdań, zdania zaczynające się tak samo, twierdzenia bez żadnej liczby ani nazwy; reguły narzędzia webowego, z dwiema poprawkami na całą stronę zamiast wklejonego tekstu, dla angielskiego, ukraińskiego i hiszpańskiego), obok niego słowa, których modele językowe nadużywają, oraz test podmiany wykonany przez agenta: które fragmenty pasowałyby do strony konkurencji po samej zmianie nazwy. Fragment po fragmencie, z ustaleniami stojącymi za każdym punktem; tam, gdzie skrypt i agent się nie zgadzają, pokazane są oba wyniki. Blok nie wykrywa autorstwa i mówi to wprost.
+- **Dokąd trafia tekst** (zwinięte pod wierszem z liczbą znaków poza limitem): kaskada znaków od surowego HTML do fragmentów (usunięte przez czyszczenie, zachowane, we fragmentach bez podwójnego liczenia zakładek, poza limitem), tabela tego, co czyszczenie usunęło i dlaczego (element, jego ścieżka CSS, liczba znaków, początek tekstu) oraz mapa tego, ile z każdej sekcji trafiło do fragmentu.
 - **Każda liczba wyjaśniona:** „?” obok liczby otwiera jej wzór, jednostkę, próg i znane ograniczenia, po angielsku, ukraińsku lub polsku; Markdown kończy się tą samą listą, a eksport zawiera ją jako słownik `metrics`.
 - **Uczciwa liczba znaków poza limitem:** znaki poza limitem liczone są od unikalnego tekstu we fragmentach, więc strona, której limit uciął końcówkę, nie pokazuje już 0; liczba z 2.101 zostaje w eksporcie jako `charsUnread`.
-- **Najpierw crawlery AI:** robots.txt sprawdzany dla GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Google-Extended, Googlebot, Bingbot i CCBot, z dopasowaniem według RFC 9309. Jeśli crawlery, które odpowiadają ludziom, są zablokowane, raport mówi o tym przed wszystkim innym.
+- **Najpierw crawlery AI:** robots.txt sprawdzany dla 27 nazw firm OpenAI, Anthropic, Perplexity, Google, Microsoft, Apple, Meta, Amazon, DuckDuckGo, Mistral AI, You.com i Common Crawl, z dopasowaniem według RFC 9309. Każda nazwa pochodzi z dokumentacji samej firmy, a raport mówi, do czego służy: do wyszukiwania, na prośbę użytkownika czy do treningu ([lista](skills/vectorscope/references/checks.md#ai-crawler-tokens)). Jeśli crawlery, które odpowiadają ludziom, są zablokowane, raport mówi o tym przed wszystkim innym.
 - **Automatyczne kontrole**, każda z kodem, fragmentami, na których się opiera, i dowodami: odpowiedzi FAQ, które zgubiły swoje pytania, jeden nagłówek niosący zbyt dużą część strony, fragmenty ucięte w środku zdania, nawigacja wewnątrz treści, cienkie sekcje, ucięte zajawki, to samo twierdzenie w każdej sekcji, canonical, JSON-LD i meta description.
 - **Nagłówki odpowiedzi i dostępność:** nagłówki `X-Robots-Tag` i `Cache-Control` są odczytywane i sprawdzane (noindex w nagłówku jest równie poważny jak w meta robots), a obrazy i kolejność nagłówków na stronie są sprawdzane pod kątem brakującego tekstu alternatywnego, alt będącego samą nazwą pliku, przeskoków poziomów i wielu h1.
 - **Słownictwo strony, najpierw frazy:** frazy z dwóch do czterech słów, które należą do strony, uszeregowane według liczby fragmentów, w których występują, a dalej słowa narracji. To, co mówi strona, a nie popyt w wyszukiwarce.
 - **Grupowanie według odczytu agenta:** fragmenty pogrupowane według tematu i nazwane, przy czym własny nagłówek strony lub słowa kluczowe pozostają źródłem etykiety.
 - **Test zapytań:** od 5 do 10 typowych pytań (Twoich albo agenta), najlepszy fragment dla każdego, czy odpowiada w pełni i dokładne słowa, które mógłby zacytować retriever.
 - **Plan przeredagowania:** poprawki uszeregowane według priorytetu i powiązane z kontrolami, z przykładami „przed → po” dla najsłabszych fragmentów.
-- **Porównanie od 2 do 5 stron** na jednym wspólnym słowniku tematów: tabela tematy × strony, luki tematyczne, luki w faktach i kto wygrywa każde zapytanie.
+- **Porównanie od 2 do 5 stron** na jednym wspólnym słowniku tematów; strony są czytane równolegle, a strony jednego serwisu po kolei: tabela tematy × strony, luki tematyczne, luki w faktach i kto wygrywa każde zapytanie.
 - **Przed i po:** porównanie strony z jej wcześniejszym odczytem.
 - **Opcjonalne renderowanie JavaScriptu** w lokalnym Chrome lub Chromium, żeby zobaczyć, jaka część strony istnieje dopiero po uruchomieniu skryptów.
-- **Jeden samodzielny raport HTML** bez żadnych żądań sieciowych, czytelny na telefonie, z interfejsem po angielsku, ukraińsku lub polsku; do tego Markdown i JSON.
+- **Jeden samodzielny raport HTML** bez żadnych żądań sieciowych, krótki na telefonie: najpierw wynik, potem od czego zacząć, dalej zwinięte szczegóły, a na końcu metoda. Przyjmuje jasny lub ciemny motyw systemu, drukuje się w całości rozwinięty i ma interfejs po angielsku, ukraińsku lub polsku; do tego Markdown i JSON.
 
 Dlaczego grupy to „odczyt agenta”: działające narzędzie grupuje fragmenty, porównując ich embeddingi. Ten skill nie wywołuje żadnych modeli ani embeddingów, więc agent, który go uruchamia, sam czyta fragmenty i grupuje je według tematu. Pobieranie, cięcie, limit i kontrole są deterministyczne; grupowanie, werdykty zapytań i plan to ocena, a skrypty weryfikują każdy z tych elementów (każdy cytat musi być dosłownie wzięty ze swojego fragmentu). Odczyt oparty na embeddingach, z mapą, daje bezpłatne narzędzie pod adresem https://www.getlooploop.com/vectorscope.
 
@@ -51,9 +51,9 @@ Ten sam blok z interfejsem po polsku:
 
 ![Na ile tekst brzmi jak wygenerowany, po polsku](docs/report-generated-pl.png)
 
-Etykiety obok każdej sekcji i liczby oraz panel informacyjny, który je wyjaśnia:
+Metoda, ostatnia sekcja: jak odczytano stronę, co ocenił agent i co znaczą etykiety:
 
-![Panel informacyjny i etykiety: zmierzono, obliczono, ocena agenta](docs/report-layers.png)
+![Sekcja „Metoda” i etykiety: zmierzono, obliczono, ocena agenta](docs/report-layers.png)
 
 Dokąd trafia tekst, od surowego HTML do fragmentów:
 
@@ -69,11 +69,11 @@ Co usunęło czyszczenie, od największych elementów, i ile z każdej sekcji tr
 
 ![Otwarte wyjaśnienie metryki](docs/report-metric-help.png)
 
-Góra raportu: potok, liczniki i pasek odczytu:
+Góra raportu: wynik, liczniki i od czego zacząć:
 
-![Nagłówek raportu: potok, liczniki, pasek odczytu](docs/report-light.png)
+![Góra raportu: wynik, liczniki, od czego zacząć](docs/report-light.png)
 
-Ten sam raport z włączonym ciemnym motywem:
+Ten sam raport w ciemnym motywie:
 
 ![Nagłówek raportu, ciemny motyw](docs/report-dark.png)
 
@@ -81,7 +81,7 @@ Ten sam raport z interfejsem po ukraińsku (treść strony nigdy nie jest tłuma
 
 ![Raport po ukraińsku](docs/report-uk.png)
 
-Kontrole: najpierw tabela crawlerów AI, potem znaczniki techniczne i ustalenia, każde z fragmentami i wskazówką, co zrobić:
+Kontrole: najpierw ustalenia, każde z fragmentami i wskazówką, co zrobić, potem crawlery AI i znaczniki techniczne:
 
 ![Tabela crawlerów AI i kontrole](docs/report-checks.png)
 
@@ -97,7 +97,7 @@ Słownictwo strony: najpierw frazy, które do niej należą, potem słowa narrac
 
 ![Frazy należące do strony, potem słowa narracji](docs/report-vocabulary.png)
 
-Porównanie dwóch stron: tematy × strony, luki tematyczne i kto wygrywa każde zapytanie:
+Porównanie dwóch stron: kto wygrywa zapytania, od czego zacząć, tematy × strony i luki tematyczne:
 
 ![Tryb porównania](docs/report-compare.png)
 
@@ -105,7 +105,7 @@ Stopka i raport na telefonie:
 
 ![Stopka](docs/report-footer.png)
 
-W [`examples/`](examples) są trzy prawdziwe uruchomienia, a pliki napisane przez agenta leżą w [`examples/judgement/`](examples/judgement). Dwa raporty pojedynczych stron zostały 18 października wygenerowane ponownie wersją 2.111; porównanie to raport z wersji 2.110, bo web.dev deklaruje teraz wersję rosyjską, a porównanie wymaga dwóch stron, które da się przeczytać:
+W [`examples/`](examples) są trzy prawdziwe uruchomienia, a pliki napisane przez agenta leżą w [`examples/judgement/`](examples/judgement). Raporty wygenerowano ponownie wersją 2.117 z odczytów z października, więc ich tabele crawlerów zawierają 12 nazw sprawdzanych wtedy. Porównania nie da się odczytać od nowa: web.dev deklaruje teraz wersję rosyjską, a porównanie wymaga dwóch stron, które da się przeczytać:
 
 - sama strona Vectorscope, której wystarcza 17 fragmentów i która nic nie traci przez limit; jej wskaźnik szablonowości to 1 na 100, bez słów-markerów, a test podmiany uznaje za ogólnikowe 4 z 17 fragmentów ([HTML](examples/getlooploop-vectorscope.html), [Markdown](examples/getlooploop-vectorscope.md), [JSON](examples/getlooploop-vectorscope.json));
 - artykuł Wikipedii o dużych modelach językowych, który zajmuje wszystkie miejsca i zostawia 55 001 znaków poza limitem, a sześć sekcji nie trafia do żadnego fragmentu; jego wskaźnik szablonowości to 10 na 100, prawie w całości z formatów cytowań w przypisach, a test podmiany uznaje za ogólnikowe 3 z 26 fragmentów ([HTML](examples/wikipedia-llm.html), [Markdown](examples/wikipedia-llm.md), [JSON](examples/wikipedia-llm.json));

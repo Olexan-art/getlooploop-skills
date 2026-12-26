@@ -495,21 +495,21 @@ export const GENERATED_CSS = `
 .gx-lyr.derived{color:var(--ld);border-color:var(--ld);background:var(--ld-soft)}
 .gx-lyr.judgement{color:var(--lj);border-color:var(--lj);background:var(--lj-soft)}
 .gx-counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.gx-counter{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel-2);display:flex;flex-direction:column;gap:6px;min-width:0}
-.gx-counter .gx-n{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.gx-counter{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--panel-2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.gx-counter .gx-n{font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
 .gx-counter .gx-n small{font-size:16px;color:var(--muted);font-weight:600}
 .gx-counter .gx-l{color:var(--muted);font-size:14px}
 .gx-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.gx-pill{display:inline-flex;align-items:center;font-size:13px;border-radius:999px;padding:1px 10px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap;font-weight:600}
+.gx-pill{display:inline-flex;align-items:center;font-size:13px;border-radius:6px;padding:1px 10px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap;font-weight:600}
 .gx-pill.good{color:var(--green);border-color:var(--green);background:var(--green-soft)}
 .gx-pill.bad{color:var(--red);border-color:var(--red);background:var(--red-soft)}
 .gx-pill.mid{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
 .gx-pill.none{border-style:dashed}
-.gx-subhead{font-size:17px;font-weight:700;margin:24px 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.gx-subhead{font-size:17px;font-weight:600;margin:24px 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .gx-small{font-size:14px;color:var(--muted)}
 .gx-strips{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
 .gx-strips .gx-lab{font-size:13.5px;color:var(--muted);font-weight:600;white-space:nowrap}
-.gx-strip{display:flex;gap:3px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);min-width:0}
+.gx-strip{display:flex;gap:3px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);min-width:0}
 .gx-cell{height:34px;border-radius:4px;min-width:5px;display:flex;align-items:center;justify-content:center;font:600 11.5px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;color:var(--text);overflow:hidden;text-decoration:none}
 .gx-c-high{background:var(--red-soft);box-shadow:inset 0 0 0 1.5px var(--red)}
 .gx-c-moderate{background:var(--amber-soft);box-shadow:inset 0 0 0 1.5px var(--amber)}
@@ -520,28 +520,28 @@ export const GENERATED_CSS = `
 .gx-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--muted)}
 .gx-legend li{display:flex;align-items:center;gap:6px}
 .gx-sw{width:14px;height:12px;border-radius:3px;flex:none;display:inline-block}
-.gx-cut{margin-top:14px;border:1.5px dashed var(--amber);background:var(--amber-soft);border-radius:10px;padding:10px 14px;font-size:15px}
+.gx-cut{margin-top:14px;border:1.5px dashed var(--amber);background:var(--amber-soft);border-radius:8px;padding:10px 14px;font-size:15px}
 .gx-cut p{margin:0}
 .gx-cut p+p{margin-top:4px}
 .gx-cut b{color:var(--amber)}
 .gx-fam{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--empty);margin:6px 0 10px}
 .gx-fam span{display:block;height:100%}
-.gx-f-stock{background:var(--amber)}
+.gx-f-stock{background:var(--gone)}
 .gx-f-vagueness{background:var(--ld)}
 .gx-f-repetition{background:var(--lm)}
 .gx-f-uniformity{background:var(--lj)}
 .gx-famlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.gx-famlist>li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2);font-size:14.5px;min-width:0}
-.gx-fh{display:flex;align-items:center;gap:8px;font-weight:700;flex-wrap:wrap}
+.gx-famlist>li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel-2);font-size:14.5px;min-width:0}
+.gx-fh{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}
 .gx-pts{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600;font-size:13.5px}
 .gx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
-.gx-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;font-size:14px;background:var(--panel);max-width:100%}
+.gx-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:6px;padding:2px 10px;font-size:14px;background:var(--panel);max-width:100%}
 .gx-chip-n{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .gx-markers{margin:10px 0 0}
-.gx .gx-table{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.gx .gx-table{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .gx table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:720px}
 .gx th,.gx td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-.gx th{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+.gx th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
 .gx tr:last-child td{border-bottom:0}
 .gx td.gx-num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .gx-meter{display:flex;align-items:center;gap:8px;white-space:nowrap}
@@ -549,12 +549,12 @@ export const GENERATED_CSS = `
 .gx-meter i b{display:block;height:100%;background:var(--c)}
 .gx q{font-style:italic}
 .gx tr.gx-disagree td:first-child{box-shadow:inset 3px 0 0 var(--amber)}
-.gx-note{margin-top:18px;border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel-2);border-radius:12px;padding:12px 16px;font-size:14.5px;color:var(--muted)}
+.gx-note{margin-top:18px;border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel-2);border-radius:8px;padding:12px 16px;font-size:14.5px;color:var(--muted)}
 .gx-note b{color:var(--text)}
 .gx-how{margin-top:14px}
 .gx-how>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14.5px}
 .gx-how dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
-.gx-how dt{font-weight:700;color:var(--muted)}
+.gx-how dt{font-weight:600;color:var(--muted)}
 .gx-how dd{margin:0}
 .gx-how h4{grid-column:1/-1;margin:12px 0 2px;font-size:15px}
 @media (max-width:520px){.gx-strips{grid-template-columns:1fr}.gx-counter .gx-n{font-size:26px}}
@@ -592,8 +592,14 @@ export function renderGeneratedHtml(g, opts = {}) {
     return href ? `<a class="mono" href="${escGx(href)}">#${i}</a>` : `<span class="mono">#${i}</span>`;
   };
   const o = [];
-  o.push('<section class="panel gx" id="generated" aria-labelledby="h-generated">');
-  o.push(`<div class="gx-head panel-head"><h2 id="h-generated">${T(C.title)}</h2>${tag(["derived", "judgement"])}<span class="gx-sub sub">${T(C.sub)}</span></div>`);
+  // `start` and `end`: the caller's own folded panel around the block.
+  if (opts.start) {
+    o.push(opts.start.replace('class="panel"', 'class="panel gx"'));
+    o.push(`<p class="gx-small" style="margin:0 0 10px">${T(C.sub)}</p>`);
+  } else {
+    o.push('<section class="panel gx" id="generated" aria-labelledby="h-generated">');
+    o.push(`<div class="gx-head panel-head"><h2 id="h-generated">${T(C.title)}</h2>${tag(["derived", "judgement"])}<span class="gx-sub sub">${T(C.sub)}</span></div>`);
+  }
 
   // ── the four numbers
   o.push('<div class="gx-counters">');
@@ -713,7 +719,7 @@ export function renderGeneratedHtml(g, opts = {}) {
 
   o.push(`<div class="gx-note"><b>${T(C.noteTitle)}</b> ${T(C.note)}</div>`);
   if (!opts.help) o.push(howFold());
-  o.push("</section>");
+  o.push(opts.end || "</section>");
   return o.join("\n");
 }
 

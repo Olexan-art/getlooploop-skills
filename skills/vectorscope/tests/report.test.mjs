@@ -32,15 +32,39 @@ test("html: no network, bilingual chrome, footer links", () => {
   for (const link of FOOTER_LINKS) assert.ok(html.includes(`href="${link.href.replace(/&/g, "&amp;")}" rel="noopener noreferrer" target="_blank"`), link.name);
 });
 
-test("html: the footer glitches, in steps, and reduced motion turns it off", () => {
+test("html: the shared look: no decoration, no animation, weights 400 to 600, one image set (the marks in the footer)", () => {
   const r = reading(["Intro text.", "Body text."]);
-  const html = renderHtml(r, lensOf(r, [[0, 1]]));
-  assert.ok(html.includes("@keyframes foot-mark-glitch"), "the mark's glitch");
-  assert.ok(html.includes("@keyframes foot-text-glitch"), "the footer text's glitch");
-  assert.ok(html.includes('class="mark"'), "the mark is wrapped for its glitch");
-  assert.match(html, /foot-mark-glitch 11s steps\(1,end\)/, "the fault is rare and abrupt, not eased");
-  assert.match(html, /foot-text-glitch 13s steps\(1,end\)/);
+  const html = renderHtml(r, lensOf(r, [[0, 1]]), { checks: runChecks(r) });
+  assert.ok(!/@keyframes|animation:(?!none)|linear-gradient\((?!135deg,var)|text-transform:uppercase/.test(html));
+  assert.deepEqual([...html.matchAll(/font-weight:(\d+)/g)].map((m) => Number(m[1])).filter((w) => w > 600), []);
+  assert.deepEqual([...html.matchAll(/font:(\d{3}) /g)].map((m) => Number(m[1])).filter((w) => w > 600), []);
+  assert.equal((html.match(/<img /g) || []).length, 3, "the GetLoopLoop mark for each theme and the GLLmolfar icon");
   assert.match(html, /prefers-reduced-motion:reduce\)\{\*,/);
+});
+
+test("html: result first, then what to do, then folded details, the method last; printing opens everything", () => {
+  const r = { ...reading(["Intro.", "body starts lowercase and runs on."], { headings: [null, "Second"] }), readAt: "2026-12-26T10:15:00.000Z" };
+  const html = renderHtml(r, lensOf(r, [[0, 1]]), { checks: runChecks(r) });
+  const order = ["<header>", "2026-12-26, 10:15 UTC", 'id="h-result"', 'class="say', 'class="counters"', 'id="h-first"', 'id="h-strip"', 'id="h-checks"', 'id="h-groups"', 'id="h-passages"', 'id="h-kw"', 'id="losses"', 'id="h-method"', '<footer class="foot">'];
+  const at = order.map((x) => html.indexOf(x));
+  assert.ok(at.every((x) => x > 0), order.filter((_, i) => at[i] < 0).join());
+  assert.deepEqual(at.slice().sort((a, b) => a - b), at);
+  // Everything after the strip is folded, and nothing is folded open.
+  const after = html.slice(html.indexOf('id="h-strip"'));
+  assert.equal((after.match(/<section class="panel/g) || []).length, (after.match(/<details class="fold"><summary>/g) || []).length);
+  assert.ok(!/<details[^>]* open/.test(html));
+  assert.ok(html.includes("beforeprint") && html.includes("details::details-content"));
+  // No plan: the heaviest findings are what to do first.
+  assert.ok(html.slice(html.indexOf('id="h-first"'), html.indexOf('id="h-strip"')).includes("Passages that start mid-sentence"));
+});
+
+test("html: with a plan, its first three items open the report and the whole plan is one link away", () => {
+  const r = reading(["Intro text.", "Body text."]);
+  const items = [4, 2, 1, 3].map((n) => ({ page: 1, priority: n, problem: `Problem ${n} ${evil}`, fix: `Fix ${n}`, passages: [], check: null }));
+  const html = renderHtml(r, lensOf(r, [[0, 1]]), { checks: [], plan: { items } });
+  const first = html.slice(html.indexOf('id="h-first"'), html.indexOf('id="h-strip"'));
+  assert.deepEqual([...first.matchAll(/Fix (\d)/g)].map((m) => m[1]), ["1", "2", "3"]);
+  assert.ok(first.includes('href="#plan"') && !first.includes("<script>alert"));
 });
 
 test("i18n: every string and every check code has both languages", () => {
@@ -102,9 +126,9 @@ test("info panel: the three claims, and the model named only when the agent said
   for (const text of ["Same for everyone", "Your model's judgement", "Not any assistant's pipeline", "Однаково для всіх", "model not stated by the agent", "агент не вказав модель"]) {
     assert.ok(unstated.includes(text), text);
   }
-  // The panel sits under the header, before the results.
-  assert.ok(unstated.indexOf('class="info"') > unstated.indexOf("</header>"));
-  assert.ok(unstated.indexOf('class="info"') < unstated.indexOf('id="h-result"'));
+  // 2.117: they are the method, the last panel, folded.
+  assert.ok(unstated.indexOf('class="info"') > unstated.indexOf('id="h-method"'));
+  assert.ok(unstated.indexOf('class="info"') > unstated.indexOf('id="h-result"'));
 
   const grouping = validateGrouping({ groups: [[0, 1]], agent: "Claude Code", model: "Claude Opus" }, 2);
   assert.deepEqual(grouping.judgement, { agent: "Claude Code", model: "Claude Opus" });
@@ -121,10 +145,10 @@ test("groups.json agent and model: optional, short plain strings", () => {
   assert.throws(() => validateGrouping({ groups: [[0]], agent: "<b>x</b>" }, 1), /angle brackets/);
 });
 
-test("html: light by default whatever the system prefers; dark only from the toggle or #theme=dark", () => {
+test("html: the system's theme until the reader picks one; the toggle and #theme= win", () => {
   const r = reading(["Intro text.", "Body text."]);
   const html = renderHtml(r, lensOf(r, [[0, 1]]));
-  assert.ok(!html.includes("prefers-color-scheme: light"), "the system preference does not pick the theme");
+  assert.ok(html.includes('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){'), "the system preference picks the theme");
   const root = /:root\{([^}]*)\}/.exec(html)[1];
   assert.match(root, /color-scheme:light/);
   assert.match(html, /:root\[data-theme="dark"\]\{[^}]*color-scheme:dark/);

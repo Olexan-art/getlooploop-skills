@@ -44,8 +44,16 @@ export function findBrowser(env = process.env) {
 /**
  * Render one URL and return { ok: true, browser, html } or { ok: false, reason, browser? }.
  * A fresh, throwaway profile every time: no cookies, no logins, nothing of the user's.
+ * One browser at a time, however many pages are read side by side.
  */
-export async function renderPage(url, browser = findBrowser()) {
+export function renderPage(url, browser = findBrowser()) {
+  const run = lastRender.then(() => renderNow(url, browser));
+  lastRender = run.catch(() => {});
+  return run;
+}
+let lastRender = Promise.resolve();
+
+async function renderNow(url, browser) {
   if (!browser) return { ok: false, reason: "no_browser" };
   const profile = mkdtempSync(join(tmpdir(), "vectorscope-render-"));
   const args = [

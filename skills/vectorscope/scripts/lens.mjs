@@ -38,7 +38,7 @@ export { validateGrouping, buildJudgedLens };
 export const COMPARE_SCHEMA = "getlooploop/vectorscope-compare@1";
 export const REFUSAL_SCHEMA = "getlooploop/vectorscope-refusal@1";
 /** Versions count in thousandths (2.101, 2.102, …) so the first number moves only on a real break. Mirrors package.json. */
-export const SKILL_VERSION = "2.116";
+export const SKILL_VERSION = "2.117";
 
 const USAGE = [
   "Usage: node scripts/lens.mjs reading.json groups.json [--plan plan.json] [--queries queries.json] [--facts facts.json] [--style style.json]",
@@ -126,7 +126,7 @@ function robotsMarkdown(robots) {
   out.push("| Crawler | Vendor | What it does | This page | Deciding rule |");
   out.push("|---|---|---|---|---|");
   for (const b of robots.bots) {
-    out.push(`| ${b.token} | ${b.vendor} | ${KIND[b.kind]}${b.honours === false ? " (vendor: robots.txt may not apply)" : ""} | ${b.allowed ? "allowed" : "**blocked**"} | ${b.rule ? `\`${cell(b.rule)}\`${b.group === "*" ? " (via *)" : ""}` : "no rule matches"} |`);
+    out.push(`| ${b.token} | ${b.vendor} | ${KIND[b.kind]}${b.honours === false ? " (vendor: robots.txt may not apply)" : ""}${b.tokenOnly ? " (robots.txt name only, no crawler)" : ""} | ${b.allowed ? "allowed" : "**blocked**"} | ${b.rule ? `\`${cell(b.rule)}\`${b.group && b.group !== b.token ? ` (via ${b.group})` : ""}` : "no rule matches"} |`);
   }
   out.push("");
   return out;
@@ -430,12 +430,13 @@ export function renderMarkdown(reading, lens, extras = {}) {
   out.push(`# Vectorscope reading: ${cell(page.title || host || page.url)}`);
   out.push("");
   if (extras.update) out.push(`> **${cell(updateNotice(extras.update).en)}**`, "");
-  out.push(...infoMarkdown(cap, [{ n: 1, j: lens.judgement }]));
   out.push(...blockedBanner(reading.robots));
+  out.push(`**Result:** ${closingLine(reading)}`, "");
   out.push("| | |");
   out.push("|---|---|");
   out.push(`| URL | ${cell(page.url)} |`);
   if (page.url !== page.requestedUrl) out.push(`| Asked for | ${cell(page.requestedUrl)} |`);
+  if (reading.readAt) out.push(`| Read on | ${cell(reading.readAt)} |`);
   out.push(`| Title | ${cell(page.title || "(none)")} |`);
   out.push(`| Words | ${fmt(page.wordCount)} ${M("measured")} |`);
   out.push(`| Headings found | ${page.headings} ${M("measured")} |`);
@@ -560,8 +561,7 @@ export function renderMarkdown(reading, lens, extras = {}) {
 
   out.push("---");
   out.push("");
-  out.push(closingLine(reading));
-  out.push("");
+  out.push(...infoMarkdown(cap, [{ n: 1, j: lens.judgement }]));
   out.push(
     "This is a preview of the machine's view, not a guarantee of what any assistant does with it: it does not establish that any assistant has indexed the page, and each system chunks, embeds and caps in its own way."
   );
@@ -575,8 +575,7 @@ export function renderCompareMarkdown(data) {
   const name = new Map(topics.map((t) => [t.id, t.name]));
   const out = [`# Vectorscope comparison: ${pages.length} pages, one topic dictionary`, ""];
   if (data.update) out.push(`> **${cell(updateNotice(data.update).en)}**`, "");
-  out.push(...infoMarkdown(pages[0].reading.page.chunkCap, pages.map((p) => ({ n: p.n, j: p.lens.judgement }))));
-  out.push("> The agent grouped every page against one shared topic dictionary, so the topics line up across pages.", "");
+
   if (data.refused?.length) {
     out.push(`Not analysed: ${data.refused.map((r) => `page ${r.n} (${cell(r.url)})`).join(", ")}.`, "");
     out.push(...refusalMarkdown("##", data.refused.map((r) => r.reasonCode)));
@@ -640,7 +639,10 @@ export function renderCompareMarkdown(data) {
     out.push(`### Page ${p.n}`, "");
     out.push(...lossesMarkdown(p.reading, { heading: "####", removalsLimit: 5 }));
   }
-  out.push("---", "", "This is a preview of the machine's view, not a guarantee of what any assistant does with it.", "");
+  out.push("---", "");
+  out.push(...infoMarkdown(pages[0].reading.page.chunkCap, pages.map((p) => ({ n: p.n, j: p.lens.judgement }))));
+  out.push("> The agent grouped every page against one shared topic dictionary, so the topics line up across pages.", "");
+  out.push("This is a preview of the machine's view, not a guarantee of what any assistant does with it.", "");
   out.push(...metricsMarkdown());
   return out.join("\n");
 }
@@ -737,6 +739,8 @@ function singleExport(reading, lens, extras) {
     retrieval: { ...base.retrieval, charsPastCap: charsPastCap(reading), charsInPassagesUnique: reading.losses ? reading.losses.passages.unique : null },
     // v2, additive. None of the v1 fields above changed meaning, so the schema id is unchanged.
     skillVersion: SKILL_VERSION,
+    // 2.117, additive: when read.mjs read the page; null for a reading made before.
+    readAt: reading.readAt ?? null,
     layers: LAYERS_NOTE,
     // 2.102: everything the scripts saw or computed, in one place…
     measured: measuredSection(reading, lens, checks, base),
@@ -890,7 +894,7 @@ function runCompare(args) {
 
   const topicCmp = compareTopics(pages, topics);
   const factCmp = facts ? compareFacts(pages, facts) : null;
-  const data = { pages, topics, topicCmp, facts, factCmp, queries, plan, refused, update: args.update ?? null, updateText: args.update ? updateNotice(args.update) : null };
+  const data = { pages, topics, topicCmp, facts, factCmp, queries, plan, refused, update: args.update ?? null, updateText: args.update ? updateNotice(args.update) : null, readAt: manifest.createdAt ?? null };
 
   for (const w of warnings) console.log(`warning   ${w}`);
   for (const p of pages) {

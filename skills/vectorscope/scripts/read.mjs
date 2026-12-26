@@ -6,7 +6,8 @@
 //   node scripts/read.mjs <url> --html saved.html [--final-url <url>] [--robots saved-robots.txt]
 //   node scripts/read.mjs <url1> <url2> [... up to 5] [--out-dir readings] [--render] [--no-robots]
 // One URL writes one reading. Two to five write reading-1.json … reading-N.json and manifest.json
-// into --out-dir (compare mode). A refusal still writes its reading, with ok:false and the code.
+// into --out-dir (compare mode), read side by side but politely (lib/readMany.mjs), written in the
+// order given. A refusal still writes its reading, with ok:false and the code.
 // --html reads a saved copy of the page instead of fetching it (repeatable runs and tests); then
 // robots.txt is not fetched unless --robots names a saved copy, and the hosting country is not checked.
 // Before the page itself, the host's zone is checked (no request) and its hosting country is asked
@@ -15,6 +16,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readPage } from "./lib/reading.mjs";
+import { readMany } from "./lib/readMany.mjs";
 import { findBrowser } from "./lib/render.mjs";
 import { runChecks } from "./lib/checks.mjs";
 import { isRefusalCode } from "./lib/refusal.mjs";
@@ -129,6 +131,8 @@ if (args.render && !findBrowser()) {
   console.log("render    no Chrome or Chromium found (set CHROME_PATH); continuing with the plain fetch only");
 }
 
+// 2.117: when the page was read; the report shows it under the page's address.
+const readAt = new Date().toISOString();
 const robotsOption = (forHtml) => {
   if (args.robots) return { text: readFileSync(args.robots, "utf8") };
   if (args.noRobots) return "skip";
@@ -145,28 +149,30 @@ if (args.urls.length === 1) {
     render: args.render,
     onHtml: args.saveHtml ? (source) => writeFileSync(args.saveHtml, source) : undefined,
   });
-  writeFileSync(args.out, JSON.stringify(reading, null, 2));
+  writeFileSync(args.out, JSON.stringify({ ...reading, readAt }, null, 2));
   summarise(reading, args.out);
   process.exit(reading.ok ? 0 : 2);
 }
 
-// Compare mode: one reading per URL, read one after another, and a manifest.
+// Compare mode: one reading per URL, read side by side, and a manifest.
 if (args.html) {
   console.error("--html reads one saved page; it cannot be combined with several URLs.");
   process.exit(1);
 }
 mkdirSync(args.outDir, { recursive: true });
 const pages = [];
+const robots = robotsOption(false);
+const readings = await readMany(args.urls, (url) => readPage({ url, robots, render: args.render }));
 for (let i = 0; i < args.urls.length; i++) {
   const n = i + 1;
   const file = `reading-${n}.json`;
-  const reading = await readPage({ url: args.urls[i], robots: robotsOption(false), render: args.render });
-  writeFileSync(join(args.outDir, file), JSON.stringify(reading, null, 2));
+  const reading = readings[i];
+  writeFileSync(join(args.outDir, file), JSON.stringify({ ...reading, readAt }, null, 2));
   console.log(`── page ${n}`);
   summarise(reading, join(args.outDir, file), "  ");
   pages.push({ n, url: reading.page?.url ?? args.urls[i], requested: args.urls[i], reading: file, ok: reading.ok, reasonCode: reading.reasonCode });
 }
-const manifest = { schema: MANIFEST_SCHEMA, mode: "compare", createdAt: new Date().toISOString(), pages };
+const manifest = { schema: MANIFEST_SCHEMA, mode: "compare", createdAt: readAt, pages };
 writeFileSync(join(args.outDir, "manifest.json"), JSON.stringify(manifest, null, 2));
 console.log(`manifest  ${join(args.outDir, "manifest.json")}`);
 const usable = pages.filter((p) => p.ok).length;

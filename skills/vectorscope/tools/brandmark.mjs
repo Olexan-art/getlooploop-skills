@@ -3,7 +3,7 @@
 // The assets are the real logo, the split-signal mark in its two blues (frontend/public/brand/
 // split-signal.png for dark surfaces, split-signal-light.png for light ones, in the GetLoopLoop
 // repo), downscaled to 112 px wide. Run after changing the asset:
-// `node tools/brandmark.mjs`. tests/sprites.test.mjs fails if the module and the asset disagree.
+// `node tools/brandmark.mjs`. tests/brandmark.test.mjs fails if the module and the asset disagree.
 // The AI Search Audit skills vendor this module, so the mark is drawn from one file everywhere.
 // 2.116: the GLLmolfar app icon for the footer link, assets/brand/gllmolfar-icon.png, a copy of the
 // desktop app's own icon (apps/desktop/assets/icon-256.png in the GLLmolfar repo), 256 px.

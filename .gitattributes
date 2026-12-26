@@ -1,1 +1,7 @@
-skills/vectorscope/dist/*.mjs text eol=lf
+# Text is stored with LF. The generated files stay LF in the working copy too, on every system:
+# the tests compare them with a fresh build.
+* text=auto
+skills/vectorscope/dist/**/*.mjs text eol=lf
+skills/vectorscope/scripts/lib/brandmark.mjs text eol=lf
+*.png binary
+*.webp binary

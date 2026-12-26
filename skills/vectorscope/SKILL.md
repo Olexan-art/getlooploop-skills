@@ -3,7 +3,7 @@ name: vectorscope
 description: Shows how an AI retriever or a RAG pipeline reads a public web page: the fetch, the text extraction, the cut into passages, the 26-passage cap, robots.txt rules for AI crawlers (GPTBot, ClaudeBot, PerplexityBot), structure checks and how generated the text sounds. The agent groups the passages, tests queries and writes a rewrite plan. Output: an HTML report. Compares 2 to 5 pages. Use when the user asks how AI reads or chunks a page, what is past a retrieval cap, if AI bots are blocked, how to make a page easier to cite, or names vectorscope. Also «як ШІ читає сторінку». For a full SEO or GEO audit, use ai-search-audit-full.
 ---
 
-Version 2.116.
+Version 2.117.
 
 # Vectorscope (local, no embeddings)
 
@@ -54,7 +54,7 @@ Before / after: keep the old `reading.json` and `groups.json`, read the changed 
 
 1. **Read (script).** `node "$SKILL/dist/read.mjs" <url1> <url2> [… <url5>] --out-dir readings`
    - Result: `readings/reading-<n>.json` in the order given, and `readings/manifest.json`.
-   - A refused page is left out; write no groups file for it. At least 2 pages must read.
+   - Pages of different sites are read at the same time. A refused page is left out; write no groups file for it. At least 2 pages must read.
 2. **Judge (judgement).** Read every passage of every page. Write, in this order: shared `readings/topics.json`, `readings/groups-<n>.json` per page, `readings/facts.json`, `readings/queries.json`, optional `readings/plan.json`.
 3. **Lens (script).** `node "$SKILL/dist/lens.mjs" --compare readings/manifest.json --html readings/compare.html --md readings/compare.md --json readings/compare.json`
 4. **Show the report** `readings/compare.html` (required).

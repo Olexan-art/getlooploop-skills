@@ -1,15 +1,5 @@
 # Vectorscope comparison: 2 pages, one topic dictionary
 
-> **Same for everyone.** The fetch, the text extraction, the cut (at h2 headings, then 2,000-character windows), the 26-passage cap, robots.txt and the automatic checks are scripts: identical whichever model runs the skill.
->
-> **Your model's judgement.** The groups, their names, the rewrite plan, the query test and the facts are the reading of the model that ran this skill (model not stated by the agent). Another model may group a little differently. For the embedding-based reading with the map, run the page at https://www.getlooploop.com/vectorscope.
->
-> **Not any assistant's pipeline.** ChatGPT, Gemini, Perplexity, Copilot and others use their own crawlers, cuts and embeddings, and do not publish them. The principle is the same (fetch → text → passages → retrieval); the details differ. This reading is a working model of a typical retriever, not a copy of any one of them; the 26-passage cap is this tool's.
->
-> **Three kinds of number.** Every section and number carries a marker: `measured` is what the parser saw, `derived` is computed from it by a fixed formula, `judgement` is the agent's reading. *How each number is computed*, at the end, gives every formula.
-
-> The agent grouped every page against one shared topic dictionary, so the topics line up across pages.
-
 ## The pages `measured` `derived`
 
 | Page | URL | Words | Passages | Past cap | AI crawlers blocked | Findings (high/medium/low) |
@@ -336,6 +326,16 @@ The passages hold 13,308 characters in all: 12,497 unique, plus 576 of overlap b
 
 ---
 
+> **Same for everyone.** The fetch, the text extraction, the cut (at h2 headings, then 2,000-character windows), the 26-passage cap, robots.txt and the automatic checks are scripts: identical whichever model runs the skill.
+>
+> **Your model's judgement.** The groups, their names, the rewrite plan, the query test and the facts are the reading of the model that ran this skill (model not stated by the agent). Another model may group a little differently. For the embedding-based reading with the map, run the page at https://www.getlooploop.com/vectorscope.
+>
+> **Not any assistant's pipeline.** ChatGPT, Gemini, Perplexity, Copilot and others use their own crawlers, cuts and embeddings, and do not publish them. The principle is the same (fetch → text → passages → retrieval); the details differ. This reading is a working model of a typical retriever, not a copy of any one of them; the 26-passage cap is this tool's.
+>
+> **Three kinds of number.** Every section and number carries a marker: `measured` is what the parser saw, `derived` is computed from it by a fixed formula, `judgement` is the agent's reading. *How each number is computed*, at the end, gives every formula.
+
+> The agent grouped every page against one shared topic dictionary, so the topics line up across pages.
+
 This is a preview of the machine's view, not a guarantee of what any assistant does with it.
 
 ## How each number is computed
@@ -375,3 +375,7 @@ This is a preview of the machine's view, not a guarantee of what any assistant d
 - **Citable facts** `judgement` (`facts`). The agent's list of concrete facts the passages state, each with the passages that state it. *Unit:* facts. *Limits:* Fact gaps are only as fair as this list is complete.
 - **Topic × page cells** `derived` (`topic_cells`). Passages and characters of the groups the agent assigned to each shared topic. *Unit:* characters, as the passage text holds them. *Limits:* Computed over the agent's groups and topics.
 - **Changes since the baseline** `derived` (`diff_counts`). Passages matched by identical text, then by the same heading in order; the rest are added or removed. *Unit:* passages. *Limits:* A passage that moved and changed heading counts as removed plus added.
+- **Pattern score** `derived` (`pattern_score`). PatternScope's four detector families (det-1) over the page's kept text, without the title, h1 and description intro: stock phrases; sentences sharing one shape; three or more sentences opening the same way; an evaluative word on an abstract noun with no number or name in the sentence. A finding scores 1, 3 or 6 by severity, one identical finding at most 4 times; points per 1,000 words over 250, capped at 100 (score-1). A passage's own score is the same formula over its text, from 60 words. *Unit:* 0–100. *Threshold:* 0–29 low · 30–59 moderate · 60+ high *Limits:* Calibrated on 60–300-word texts; a long page is an extrapolation. Lexicons for English, Ukrainian and Spanish only: any other language gets no score, not a zero. Signals of worn writing, not of who wrote it. Two changes from the web tool, for whole pages rather than pasted text: a sentence shape needs at least one function word (a reference list is not a template), and a few words with letters such as ł or ß do not make an English page another language.
+- **Marker words** `derived` (`marker_words`). Occurrences of words from a fixed per-language list (seamless, unlock, delve; «безшовний», «на новий рівень»; «sin fisuras»…) per 1,000 words of the same text as the Pattern score. The English core follows published excess-vocabulary studies (Kobak et al., 2024); the Ukrainian and Spanish lists are written natively. *Unit:* hits per 1,000 words. *Threshold:* 0–9 rare · 10–24 noticeable · 25+ frequent; not yet calibrated *Limits:* Not part of the Pattern score, so the score stays PatternScope's. Marketing copy written by people uses these words too.
+- **Generic passages** `judgement` (`generic_share`). The agent reads every passage and marks it specific or generic by one question: would it fit a competitor's page with only the brand name changed? Each verdict carries a verbatim quote the script checks. Share = characters of generic passages / characters of all passages. *Unit:* % of passage characters. *Limits:* A model's reading, not a measurement: another model may draw the line elsewhere. Where it disagrees with the script, both are shown, never averaged.
+- **Passages too short for a score** `measured` (`short_passages`). Passages with fewer than 60 words, PatternScope's floor. *Unit:* passages. *Limits:* Their text still counts in the page score; only a score of their own is withheld, because a density over a few dozen words swings on a comma.

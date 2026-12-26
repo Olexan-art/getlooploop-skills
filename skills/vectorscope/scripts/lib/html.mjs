@@ -3,6 +3,9 @@
 // Every string that came from the page (or from a judgement file) is content and goes through
 // esc(). The report's own words come from i18n.mjs in English and Ukrainian; a toggle switches
 // them, and page content is never translated.
+//
+// 2.117: the order a reader needs. The page and its date, the result in a sentence with its key
+// numbers, what to do first, the reading strip; then every detail, folded; the method last.
 
 import { PREVIEW_CHARS } from "./lens.mjs";
 import { CHECK_COPY, LANGS, tr, checkCopy } from "./i18n.mjs";
@@ -12,14 +15,13 @@ import { pathOf } from "./robots.mjs";
 import { FINDINGS, REFUSAL_COPY, SANCTIONS_LINKS, refusalReason } from "./refusal.mjs";
 import { LAYER_COPY, METRICS } from "./metrics.mjs";
 import { charsPastCap, hasLosses } from "./losses.mjs";
-import { CORNER, MOTANKA, ORNAMENT } from "./sprites.mjs";
 import { GLL_MARK, GLL_MARK_LIGHT, GLLMOLFAR_ICON } from "./brandmark.mjs";
 import { GENERATED_CSS, renderGeneratedHtml } from "./generatedText.mjs";
 
 const VECTORSCOPE_URL = "https://www.getlooploop.com/vectorscope";
 
 // Categorical group colours, in a fixed order. Each one is at least 3:1 against the panel
-// in both themes (dark #0a1424, light #ffffff). The skill allows at most 6 groups, so the
+// in both themes (dark #111a23, light #ffffff). The skill allows at most 6 groups, so the
 // palette is never cycled.
 export const GROUP_COLOURS = ["#0e9ab8", "#8b5cf6", "#16a34a", "#e0458a", "#3d7ef0", "#7a8a14"];
 
@@ -126,34 +128,34 @@ export const FOOTER_LINKS = [
   { id: "gllmolfar", name: "GLLmolfar", href: gllmolfarHref("vectorscope"), key: "footerGllmolfar" },
 ];
 
+// The look shared by the owner's skill reports: a quiet ground, one brand blue, and green, amber and
+// red only for good, check and bad, each also in words.
+const LIGHT = `
+  --bg:#f6f7f8;--bg-2:#eef0f3;--panel:#ffffff;--panel-2:#eef0f3;--line:#d9dee5;--line-2:#c3cad3;--control:#6b7886;
+  --text:#101820;--muted:#4a5663;--faint:#566270;
+  --accent:#14498f;--accent-ink:#ffffff;--accent-soft:#e3ebf6;
+  --amber:#8a4b00;--amber-soft:#faf0dc;--red:#b3261e;--red-soft:#fbe9e7;--green:#1b6b3a;--green-soft:#e4f3e9;
+  --empty:#e6e9ee;--gone:#6b7886;
+  --lm:#14498f;--lm-soft:#e3ebf6;--ld:#5f4a9c;--ld-soft:#ece8f6;--lj:#97305f;--lj-soft:#f8e8ef;
+  color-scheme:light;
+`;
+const DARK = `
+  --bg:#0b1117;--bg-2:#111a23;--panel:#111a23;--panel-2:#18232e;--line:#263442;--line-2:#3a4b5d;--control:#738598;
+  --text:#e6ecf2;--muted:#a9b6c3;--faint:#96a5b4;
+  --accent:#5cc8f5;--accent-ink:#06202e;--accent-soft:#0e2238;
+  --amber:#f0b44c;--amber-soft:#2c2312;--red:#ff8f85;--red-soft:#331a1a;--green:#6fd195;--green-soft:#11291c;
+  --empty:#1d2a36;--gone:#738598;
+  --lm:#5cc8f5;--lm-soft:#0e2238;--ld:#b9a8ee;--ld-soft:#231d38;--lj:#f09cbd;--lj-soft:#331b27;
+  color-scheme:dark;
+`;
+
 /** The report stylesheet; tools/contrast.mjs measures its colour tokens. */
 export const REPORT_CSS = `
-/* 2.104: light is the default whatever the system prefers; dark comes only from the toggle or
-   #theme=dark. Every text and UI pair passes WCAG AA in both themes. */
-:root{
-  --bg:#f3f6fa;--bg-2:#eaf0f6;--panel:#ffffff;--panel-2:#f6f9fc;--line:#d6dfea;--line-2:#c3d0df;--control:#6b7c91;
-  --text:#0b1626;--muted:#46566b;--faint:#56677c;
-  --accent:#0b6a85;--accent-ink:#ffffff;--accent-soft:rgba(11,106,133,.09);--glow:0 0 0 1px rgba(11,106,133,.10),0 6px 24px rgba(11,22,38,.06);
-  --amber:#9a4a06;--amber-soft:rgba(154,74,6,.10);
-  --red:#b91c1c;--red-soft:rgba(185,28,28,.08);--green:#047857;--green-soft:rgba(4,120,87,.09);
-  --empty:#eef3f8;
-  --lm:#0b6a85;--lm-soft:rgba(11,106,133,.08);--ld:#6d28d9;--ld-soft:rgba(109,40,217,.07);--lj:#be185d;--lj-soft:rgba(190,24,93,.07);--gone:#768aa0;
-  --deco:.2;--deco-filter:none;--deco-mark:.5;
-  --shadow:none;
-  color-scheme:light;
-}
-:root[data-theme="dark"]{
-  --bg:#060b14;--bg-2:#08101d;--panel:#0a1424;--panel-2:#0d1a2e;--line:#1b2b42;--line-2:#24395a;--control:#6b7f9b;
-  --text:#e6eef8;--muted:#a3b3c7;--faint:#8b9cb2;
-  --accent:#22d3ee;--accent-ink:#04121a;--accent-soft:rgba(34,211,238,.12);--glow:0 0 0 1px rgba(34,211,238,.18),0 0 32px rgba(34,211,238,.10);
-  --amber:#f5a524;--amber-soft:rgba(245,165,36,.14);
-  --red:#f87171;--red-soft:rgba(248,113,113,.13);--green:#34d399;--green-soft:rgba(52,211,153,.12);
-  --empty:#0f1d33;
-  --lm:#22d3ee;--lm-soft:rgba(34,211,238,.10);--ld:#a78bfa;--ld-soft:rgba(167,139,250,.12);--lj:#f472b6;--lj-soft:rgba(244,114,182,.12);--gone:#6b7f9b;
-  --deco:.15;--deco-filter:brightness(2.6) saturate(.55);--deco-mark:.42;
-  --shadow:0 1px 0 rgba(255,255,255,.03) inset;
-  color-scheme:dark;
-}
+/* The system's theme, until the reader picks one with the toggle or #theme=light|dark. Every text
+   and UI pair passes WCAG AA in both. */
+:root{${LIGHT}}
+:root[data-theme="dark"]{${DARK}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){${DARK}}}
 .l-uk,.l-pl{display:none}
 :root[data-lang="uk"] .l-en,:root[data-lang="pl"] .l-en{display:none}
 :root[data-lang="uk"] .l-uk,:root[data-lang="pl"] .l-pl{display:inline}
@@ -166,41 +168,49 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .sv{display:inline-block;width:13px;height:13px;flex:none;margin-right:5px}
 .mono,.code{font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
 .wrap{max-width:1120px;margin:0 auto;padding:28px 16px 32px;position:relative}
-.corner{position:absolute;width:132px;height:134px;background:url("${CORNER}") center/contain no-repeat;opacity:var(--deco);filter:var(--deco-filter);pointer-events:none}
-.corner--br{right:0;bottom:0}
-.corner--tl{left:0;top:0;transform:rotate(180deg)}
-@media (max-width:640px){.corner{display:none}}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .toggles{display:flex;gap:8px;flex-wrap:wrap}
-.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
-.toggle{display:inline-flex;border:1px solid var(--control);border-radius:10px;padding:3px;background:var(--panel)}
-.toggle button{font:inherit;font-size:14px;color:var(--text);background:none;border:0;border-radius:7px;padding:6px 14px;min-height:32px;cursor:pointer}
-.toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
-h1{font-size:clamp(28px,4.6vw,46px);line-height:1.08;letter-spacing:-.02em;margin:10px 0 10px;font-weight:800}
-h2{font-size:22px;line-height:1.3;margin:0;letter-spacing:-.01em}
-h3{font-size:17px;margin:0}
+.eyebrow{font-size:14px;color:var(--muted)}
+.toggle{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;padding:2px;background:var(--panel)}
+.toggle button{font:inherit;font-size:13px;color:var(--text);background:none;border:0;border-radius:6px;padding:3px 10px;min-height:28px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+h1{font-size:clamp(21px,3vw,27px);line-height:1.25;margin:4px 0;font-weight:600}
+h2{font-size:18px;line-height:1.35;margin:0;font-weight:600}
+h3{font-size:16px;margin:0;font-weight:600}
+b,strong,th{font-weight:600}
+.pagemeta{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 4px;font-size:14px;color:var(--muted)}
+.say{font-size:18px;line-height:1.45;margin:0 0 6px;font-weight:600}
+.say.full{color:var(--amber)}
+.sevs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0 0;font-size:14.5px}
+.first{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.first>li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.first .fx{margin:2px 0 0;color:var(--muted);font-size:15px}
+.first .what{font-weight:600}
+.first .pill{margin-right:6px}
+.more{margin:12px 0 0;font-size:14.5px}
 .url{display:inline-block;font-size:14px;margin-bottom:14px;word-break:break-all}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
-.tag{font-size:13.5px;letter-spacing:.01em;border:1px solid var(--line-2);border-radius:999px;padding:3px 10px;color:var(--muted);background:var(--panel)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.tag{font-size:13.5px;border:1px solid var(--line-2);border-radius:6px;padding:3px 10px;color:var(--muted);background:var(--panel)}
 .tag b{color:var(--text);font-weight:600}
-.tag a{text-transform:none;letter-spacing:0}
+.tag a{}
 .tag.warn{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
 .tag.warn b{color:var(--amber)}
 .note{margin:0;color:var(--muted);max-width:820px;font-size:15px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:22px;box-shadow:var(--glow)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-top:12px}
+.panel:has(>details.fold:not([open])){padding-top:12px;padding-bottom:12px}
 .panel-head{display:flex;justify-content:flex-start;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin-bottom:14px}
 .panel-head .sub{color:var(--muted);font-size:14px}
-.info{display:flex;gap:12px;align-items:flex-start;margin-top:18px;border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel);border-radius:12px;padding:14px 18px}
-.info>svg{width:20px;height:20px;color:var(--accent);flex:none;margin-top:1px}
-.info-items{display:grid;gap:10px;min-width:0}
-.info h2{font-size:16px;margin:0 0 2px}
+.info-items{display:grid;gap:12px;min-width:0}
+.info h3{margin:0 0 2px}
 .info p{margin:0;font-size:15px;color:var(--muted);max-width:860px;overflow-wrap:anywhere}
-.info p b{color:var(--text);font-weight:600}
-@media (max-width:480px){.info{padding:12px 14px;gap:10px}}
+.info p b{color:var(--text)}
+.metrics-list{margin:8px 0 0;display:grid;gap:10px;font-size:14px}
+.metrics-list p{margin:0;color:var(--muted)}
+.metrics-list b{color:var(--text)}
 .lb-uk,.lb-pl{display:none}
 :root[data-lang="uk"] .lb-en,:root[data-lang="pl"] .lb-en{display:none}
 :root[data-lang="uk"] .lb-uk,:root[data-lang="pl"] .lb-pl{display:block}
-.refusal{margin-top:18px;border:1.5px solid var(--red);border-left-width:4px;background:var(--panel);border-radius:14px;padding:18px 20px;box-shadow:var(--glow)}
+.refusal{margin-top:18px;border:1.5px solid var(--red);border-left-width:4px;background:var(--panel);border-radius:8px;padding:18px 20px}
 .refusal-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .refusal-head svg{width:30px;height:30px;color:var(--red);flex:none}
 .refusal-head h2{font-size:clamp(20px,3.4vw,26px);color:var(--text);margin:0}
@@ -210,60 +220,60 @@ h3{font-size:17px;margin:0}
 .refusal li ul{margin-top:6px}
 .refusal li li{margin:0 0 6px}
 .refusal p,.refusal li{font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
-.refusal b{font-weight:700;color:var(--text)}
+.refusal b{font-weight:600;color:var(--text)}
 .refusal .src-link{white-space:nowrap;margin-left:4px;font-size:13px}
 .refusal .sanctions{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);max-width:860px}
 .refusal .why{margin:-6px 0 14px;font-weight:600;color:var(--text)}
 .refusal.compact{margin-top:10px;padding:14px 16px}
 @media (max-width:480px){.refusal{padding:14px 14px}.refusal ul{padding-left:16px}}
-.banner{margin-top:18px;border:1.5px solid var(--red);background:var(--red-soft);border-radius:14px;padding:14px 18px}
+.banner{margin-top:18px;border:1.5px solid var(--red);background:var(--red-soft);border-radius:8px;padding:14px 18px}
 .banner h2{color:var(--red);font-size:17px;margin-bottom:4px}
 .banner p{margin:0;font-size:14.5px}
 .pipeline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;padding:0 0 16px;list-style:none;border-bottom:1px solid var(--line)}
 .pipeline li{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px}
-.pipeline .step{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 7px;padding:6px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);overflow-wrap:normal;word-break:normal}
+.pipeline .step{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 7px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);overflow-wrap:normal;word-break:normal}
 .pipeline .step small{color:var(--muted);font-weight:500;font-size:13px}
 .ok{width:15px;height:15px;color:var(--accent);flex:none}
 .arrow{color:var(--faint)}
 .pipeline-note{color:var(--muted);font-size:14px;margin:10px 0 0}
-.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px;margin-top:16px}
-.counter{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel-2)}
-.counter .n{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-.counter .n small{font-size:16px;color:var(--muted);font-weight:600}
-.counter .l{color:var(--muted);font-size:14px;margin-top:4px}
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+.counter{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.counter .n{font-size:23px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.counter .n small{font-size:15px;color:var(--muted);font-weight:400}
+.counter .l{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:2px}
 .counter.full{border-color:var(--amber);background:var(--amber-soft)}
 .counter.full .n,.counter.full .n small{color:var(--amber)}
 .strip{display:flex;align-items:stretch;gap:8px;margin-top:8px}
-.frame{position:relative;flex:26 1 0;min-width:0;display:flex;gap:3px;padding:6px;border:1.5px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+.frame{position:relative;flex:26 1 0;min-width:0;display:flex;gap:3px;padding:6px;border:1.5px solid var(--accent);border-radius:8px;background:var(--accent-soft)}
 .frame.full{border-color:var(--amber)}
 .cell{flex:1 1 0;min-width:0;height:44px;border-radius:4px;background:var(--c);display:block;position:relative;transition:transform .12s, box-shadow .12s}
 .cell.side{background:repeating-linear-gradient(135deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 55%,var(--panel)) 5px 8px)}
 .cell:hover,.cell:focus-visible,.cell.on{transform:translateY(-3px);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--c);outline:none}
 .slot{flex:1 1 0;min-width:0;height:44px;border-radius:4px;border:1px dashed var(--line-2);background:var(--empty)}
-.tail{flex:0 0 22%;min-width:64px;border:1.5px dashed var(--amber);border-radius:10px;background:var(--amber-soft);color:var(--amber);display:flex;flex-direction:column;justify-content:center;padding:6px 10px;font-size:12px;line-height:1.3}
+.tail{flex:0 0 22%;min-width:64px;border:1.5px dashed var(--amber);border-radius:8px;background:var(--amber-soft);color:var(--amber);display:flex;flex-direction:column;justify-content:center;padding:6px 10px;font-size:12px;line-height:1.3}
 .tail b{font-size:15px;font-variant-numeric:tabular-nums}
 .scale{display:flex;gap:8px;margin-top:6px;font-size:13px;color:var(--muted)}
 .scale .in{flex:26 1 0;min-width:0;display:flex;justify-content:space-between}
 .scale .out{flex:0 0 22%;min-width:64px;color:var(--amber)}
-.scale .cap{color:var(--accent);font-weight:700}
+.scale .cap{color:var(--accent);font-weight:600}
 .scale .cap.full{color:var(--amber)}
 .compact .cell,.compact .slot{height:30px}
-.readout{margin:12px 0 0;min-height:3.2em;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.readout{margin:12px 0 0;min-height:3.2em;padding:10px 12px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-size:14.5px;color:var(--muted)}
 .readout b{color:var(--text)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
 .legend li{display:flex;align-items:center;gap:6px}
 .sw{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
 .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.gcard{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:14px 16px;background:var(--panel-2)}
-.gcard .gid{font-size:13px;font-weight:700;color:var(--muted)}
+.gcard{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:14px 16px;background:var(--panel-2)}
+.gcard .gid{font-size:13px;font-weight:600;color:var(--muted)}
 .gcard h3{margin:4px 0 8px;font-size:16.5px;line-height:1.3}
 .gcard .gnote{color:var(--muted);font-size:14px;margin:0 0 8px}
-.src{display:inline-flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;font-size:12.5px;letter-spacing:.01em;border-radius:6px;padding:2px 7px;border:1px solid var(--line-2);color:var(--muted);max-width:100%}
+.src{display:inline-flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;font-size:12.5px;border-radius:6px;padding:2px 7px;border:1px solid var(--line-2);color:var(--muted);max-width:100%}
 .src .k{font-weight:600}
-.src .v{letter-spacing:0;font-size:13px;color:var(--text);text-transform:none}
+.src .v{font-size:13px;color:var(--text);}
 .src.heading{border-color:var(--accent)}
 .src.heading .k{color:var(--accent)}
-.topic{display:inline-block;margin:0 0 8px;font-size:13px;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
+.topic{display:inline-block;margin:0 0 8px;font-size:13px;border-radius:6px;padding:1px 9px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent)}
 .gstats{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 8px;font-size:14px;color:var(--muted)}
 .gstats b{color:var(--text);font-variant-numeric:tabular-nums}
 .bar{height:6px;border-radius:999px;background:var(--empty);overflow:hidden}
@@ -275,12 +285,12 @@ h3{font-size:17px;margin:0}
 .pgroup-head .sw{width:12px;height:12px}
 .pgroup-head small{color:var(--muted);font-weight:500;font-size:14px}
 .plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.passage{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:10px 14px;background:var(--panel-2);scroll-margin-top:16px}
+.passage{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:8px;padding:10px 14px;background:var(--panel-2);scroll-margin-top:16px}
 .passage:target{box-shadow:0 0 0 2px var(--c)}
 .phead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--muted)}
-.phead .num{font-weight:800;color:var(--text);font-size:15px}
+.phead .num{font-weight:600;color:var(--text);font-size:15px}
 .phead .ph{color:var(--text);font-weight:600}
-.role{font-size:12.5px;letter-spacing:.01em;border-radius:6px;padding:1px 7px;border:1px solid var(--line-2)}
+.role{font-size:12.5px;border-radius:6px;padding:1px 7px;border:1px solid var(--line-2)}
 .role.related,.role.utility{color:var(--amber);border-color:var(--amber)}
 .role.dup{color:var(--muted)}
 .opening{margin:6px 0 0;font-size:15px}
@@ -290,35 +300,37 @@ details.fold{margin-top:0}
 .fold>summary{width:auto;list-style:none;color:var(--text);font-size:inherit}
 .fold>summary::-webkit-details-marker{display:none}
 .fold-head{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
-.fold-title{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.fold-title{font-size:17px;font-weight:600}
+.fold-head .sevs{margin:0;display:inline-flex}
 .fold-title::before{content:"▸ ";color:var(--accent)}
 .fold[open]>summary .fold-title::before{content:"▾ "}
-.fold-head .sub{color:var(--muted);font-size:14px}
+.fold-head .sub{color:var(--muted);font-size:14px;font-weight:400}
 .fold-body{margin-top:14px}
 .fold-page{margin-top:14px}
 .fold-page>summary{width:auto;color:var(--text);font-weight:600}
 summary{cursor:pointer;color:var(--accent);font-size:14.5px;font-weight:600;width:max-content;max-width:100%}
 .full-text{white-space:pre-wrap;margin:8px 0 0;padding:10px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:14.5px;max-height:420px;overflow:auto}
-.cut{margin-top:12px;border:1.5px dashed var(--amber);background:var(--amber-soft);color:var(--text);border-radius:10px;padding:10px 14px;font-size:15px}
+.cut{margin-top:12px;border:1.5px dashed var(--amber);background:var(--amber-soft);color:var(--text);border-radius:8px;padding:10px 14px;font-size:15px}
 .cut b{color:var(--amber)}
 .sides{margin:0;padding-left:18px}
 .sides li{margin:3px 0}
 .kw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.kw h3,.subhead{font-size:17px;letter-spacing:0;color:var(--text);margin:0 0 8px;font-weight:700}
+.kw h3,.subhead{font-size:17px;color:var(--text);margin:0 0 8px;font-weight:600}
 .subhead{margin-top:22px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:999px;padding:3px 10px;font-size:14.5px;background:var(--panel-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:6px;padding:3px 10px;font-size:14.5px;background:var(--panel-2)}
 .chip.scope{border-color:var(--accent);background:var(--accent-soft)}
 .chip-n{font-size:13px;color:var(--muted)}
 .chips.phrases .chip{font-size:15.5px;font-weight:600;padding:4px 12px}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;overflow-wrap:break-word}
+.tablewrap td:first-child{min-width:150px}
 th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13.5px;letter-spacing:.01em;color:var(--muted);font-weight:700;white-space:nowrap}
+th{font-size:13.5px;color:var(--muted);font-weight:600;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .code{font-size:13.5px}
-.pill{display:inline-flex;align-items:center;font-size:13px;letter-spacing:.01em;border-radius:999px;padding:1px 10px 1px 8px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap;font-weight:600}
+.pill{display:inline-flex;align-items:center;font-size:13px;border-radius:6px;padding:1px 10px 1px 8px;border:1px solid var(--line-2);color:var(--muted);white-space:nowrap;font-weight:600}
 .pill.good{color:var(--green);border-color:var(--green);background:var(--green-soft)}
 .pill.bad{color:var(--red);border-color:var(--red);background:var(--red-soft)}
 .pill.mid{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
@@ -328,11 +340,11 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill.sev-info{color:var(--muted);border-color:var(--control)}
 .small{font-size:14px;color:var(--muted)}
 .facts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.kv{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel-2)}
-.kv .k{font-size:13.5px;font-weight:700;color:var(--muted)}
+.kv{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel-2)}
+.kv .k{font-size:13.5px;font-weight:600;color:var(--muted)}
 .kv .v{margin-top:4px;font-size:15px}
 .findings{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.finding{border:1px solid var(--line);border-left:3px solid var(--sev);border-radius:12px;padding:12px 16px;background:var(--panel-2)}
+.finding{border:1px solid var(--line);border-left:3px solid var(--sev);border-radius:8px;padding:12px 16px;background:var(--panel-2)}
 .finding.high{--sev:var(--red)}.finding.medium{--sev:var(--amber)}.finding.low{--sev:var(--accent)}.finding.info{--sev:var(--line-2)}
 .fhead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .fhead h3{font-size:17px}
@@ -346,39 +358,36 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .samples li{font-size:14px;color:var(--muted);border-left:2px solid var(--line-2);padding-left:10px}
 .samples q{color:var(--text)}
 .plan{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel-2)}
+.item{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--panel-2)}
 .ihead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}
 .ihead .pill{white-space:normal;max-width:100%}
-.prio{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px}
+.prio{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:14px}
 .item dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:15px}
-.item dt{color:var(--muted);font-size:14px;font-weight:700;padding-top:1px}
+.item dt{color:var(--muted);font-size:14px;font-weight:600;padding-top:1px}
 .item dd{margin:0}
 .ba{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin-top:12px}
-.ba .side{border-radius:10px;padding:10px 12px;font-size:14.5px;border:1px solid}
-.ba .side .k{display:block;font-size:13.5px;font-weight:800;margin-bottom:4px}
+.ba .side{border-radius:8px;padding:10px 12px;font-size:14.5px;border:1px solid}
+.ba .side .k{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
 .ba .was{border-color:var(--amber);background:var(--amber-soft)}
 .ba .was .k{color:var(--amber)}
 .ba .now{border-color:var(--green);background:var(--green-soft)}
 .ba .now .k{color:var(--green)}
 .ba .to{align-self:center;color:var(--faint);font-size:18px}
 .quote{font-size:14px}
-.win{font-weight:700;color:var(--green)}
+.win{font-weight:600;color:var(--green)}
 .cellmark{display:flex;flex-direction:column;gap:3px}
 .heat .hbar{display:block;height:4px;border-radius:999px;background:var(--accent);margin-top:4px;opacity:.85}
 .gap{color:var(--faint)}
-.yes{color:var(--green);font-weight:700}
-.only{display:inline-block;margin-left:6px;font-size:12.5px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 6px}
+.yes{color:var(--green);font-weight:600}
+.only{display:inline-block;margin-left:6px;font-size:12.5px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 6px}
 .closing{font-size:17px;font-weight:600;margin:0}
 .closing.full{color:var(--amber)}
 .fine{color:var(--muted);font-size:14px;margin:10px 0 0}
-.deco{height:26px;margin:10px 0 2px;background:url("${ORNAMENT}") center/contain no-repeat;opacity:var(--deco);filter:var(--deco-filter);pointer-events:none}
-.deco--foot{margin:30px 0 -14px}
-.motanka{width:30px;height:auto;opacity:var(--deco-mark);filter:var(--deco-filter);flex:none}
-.foot-made{display:flex;align-items:center;gap:12px;max-width:600px}
+.foot-made{max-width:600px}
 .foot{margin-top:28px;border-top:1px solid var(--line);padding:18px 0 4px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:center}
 .foot p{margin:0;max-width:560px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.links a{display:inline-flex;align-items:center;gap:7px;color:var(--text);text-decoration:none;border:1px solid var(--control);border-radius:999px;padding:6px 13px 6px 10px;background:var(--panel);font-size:14px}
+.links a{display:inline-flex;align-items:center;gap:7px;color:var(--text);text-decoration:none;border:1px solid var(--control);border-radius:6px;padding:6px 13px 6px 10px;background:var(--panel);font-size:14px}
 .links a:hover{color:var(--text);border-color:var(--line-2)}
 .links svg{width:15px;height:15px;flex:none}
 .links .gll-ico{width:28px;height:15px;flex:none}
@@ -386,31 +395,13 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .gll-ico--dark{display:none}
 :root[data-theme="dark"] .gll-ico--light{display:none}
 :root[data-theme="dark"] .gll-ico--dark{display:inline}
-/* The footer's glitch: rare, off the beat, in the report's own cyan and pink. It moves the mark,
-   not its filter, so the dimming the theme sets on the image is untouched between faults. */
-.mark{position:relative;display:inline-flex;flex:none;animation:foot-mark-glitch 11s steps(1,end) infinite}
-.mark .motanka{position:relative;z-index:1}
-@keyframes foot-mark-glitch{
-  0%,90%,100%{transform:none;filter:none}
-  91%{transform:translate3d(-2px,0,0);filter:drop-shadow(2px 0 var(--lm))}
-  92%{transform:translate3d(2px,0,0);filter:drop-shadow(-2px 0 var(--lj))}
-  93%{transform:translate3d(-1px,1px,0) skewX(-5deg);filter:drop-shadow(1px 0 var(--lm))}
-  94%{transform:translate3d(1px,0,0) skewX(3deg);filter:drop-shadow(-1px 0 var(--lj))}
-  95%{transform:none;filter:none}
-}
-.foot-made p{animation:foot-text-glitch 13s steps(1,end) infinite}
-@keyframes foot-text-glitch{
-  0%,94%,100%{text-shadow:none;transform:none}
-  95%{text-shadow:1px 0 var(--lm),-1px 0 var(--lj);transform:translate3d(1px,0,0)}
-  96%{text-shadow:-1px 0 var(--lm),1px 0 var(--lj);transform:translate3d(-1px,0,0)}
-  97%{text-shadow:none;transform:none}
-}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gll-ico--light{display:none}:root:not([data-theme="light"]) .gll-ico--dark{display:inline}}
 .pagesec{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
 .pagesec:first-of-type{border-top:0;margin-top:0;padding-top:0}
 .pagesec h3{font-size:17px;margin-bottom:6px}
 @media (max-width:540px){.counters{grid-template-columns:repeat(2,minmax(0,1fr))}.counter{padding:12px}}
 @media (max-width:720px){
-  .counter .n{font-size:24px}
+  .counter .n{font-size:20px}
   .pipeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .pipeline .arrow{display:none}
   .pipeline li{min-width:0}
@@ -431,27 +422,29 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .lyrs{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;margin-left:6px}
 .panel-head .sub{margin-left:auto}
 .panel-head h2+.lyrs{margin-left:2px}
-.lyr{display:inline-flex;align-items:center;gap:4px;font:600 12px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;border-radius:999px;padding:0 7px;border:1px solid var(--c);color:var(--c);background:var(--cs);white-space:nowrap;vertical-align:middle}
+.lyr{display:inline-flex;align-items:center;gap:4px;font:600 12px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;border-radius:6px;padding:0 7px;border:1px solid var(--c);color:var(--c);background:var(--cs);white-space:nowrap;vertical-align:middle}
 .lyr::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
-.lyr.measured{--c:var(--lm);--cs:var(--lm-soft)}
-.lyr.derived{--c:var(--ld);--cs:var(--ld-soft)}
-.lyr.judgement{--c:var(--lj);--cs:var(--lj-soft)}
+.lyr{color:var(--muted);border-color:var(--line-2);background:none;font-weight:400}
+.lyr.measured{--c:var(--lm)}
+.lyr.derived{--c:var(--ld)}
+.lyr.judgement{--c:var(--lj)}
+.panel-head .lyrs,.fold-head .lyrs{align-self:center;margin-left:0}
 .mh{display:inline-block;position:relative;margin-left:3px;vertical-align:middle}
-.mh>summary{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--control);color:var(--text);font:700 12.5px/1 ui-sans-serif,system-ui,sans-serif;vertical-align:middle;cursor:pointer;list-style:none;user-select:none;background:var(--panel)}
+.mh>summary{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--control);color:var(--text);font:600 12.5px/1 ui-sans-serif,system-ui,sans-serif;vertical-align:middle;cursor:pointer;list-style:none;user-select:none;background:var(--panel)}
 .mh>summary::-webkit-details-marker{display:none}
-.mhx{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--control);color:var(--text);font:700 12px/1 ui-sans-serif,system-ui,sans-serif;vertical-align:middle;background:var(--panel)}
+.mhx{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--control);color:var(--text);font:600 12px/1 ui-sans-serif,system-ui,sans-serif;vertical-align:middle;background:var(--panel)}
 .info h2 .lyrs{margin-left:6px}
 .mh>summary:hover,.mh[open]>summary{color:var(--accent);border-color:var(--accent)}
-.mh-body{display:block;position:absolute;z-index:30;left:0;top:27px;width:340px;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px 12px;border:1px solid var(--line-2);border-left:3px solid var(--accent);border-radius:10px;background:var(--panel);color:var(--text);font-size:14px;line-height:1.55;text-align:left;font-weight:400;letter-spacing:0;text-transform:none;white-space:normal;max-width:560px}
-.mh-body .mh-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;margin-bottom:6px}
+.mh-body{display:block;position:absolute;z-index:30;left:0;top:27px;width:340px;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px 12px;border:1px solid var(--line-2);border-left:3px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--text);font-size:14px;line-height:1.55;text-align:left;font-weight:400;white-space:normal;max-width:560px}
+.mh-body .mh-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:600;margin-bottom:6px}
 .mh-body dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 10px}
-.mh-body dt{color:var(--muted);font-size:13px;font-weight:700;padding-top:1px}
+.mh-body dt{color:var(--muted);font-size:13px;font-weight:600;padding-top:1px}
 .mh-body dd{margin:0}
 
 .helpline{margin:8px 0 0;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .wf{display:block;width:100%;overflow:visible}
 .wf .lab{fill:var(--text);font-size:14px;font-weight:600}
-.wf .val{fill:var(--text);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.wf .val{fill:var(--text);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .wf .sub{fill:var(--muted);font-size:13px;font-weight:500}
 .wf .track{fill:var(--empty)}
 .wf .b-raw{fill:var(--line-2)}
@@ -468,7 +461,7 @@ table.rm td:first-child{min-width:140px;overflow-wrap:normal}
 .lossnote{margin:10px 0 0;font-size:14px;color:var(--muted);max-width:860px}
 .lossnote.warn{color:var(--amber)}
 .reasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
-.reasons li{border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;font-size:14px;background:var(--panel-2)}
+.reasons li{border:1px solid var(--line-2);border-radius:6px;padding:2px 10px;font-size:14px;background:var(--panel-2)}
 .reasons b{font-variant-numeric:tabular-nums}
 td .path{display:block;color:var(--faint);font-size:13px;margin-top:2px;word-break:break-all}
 td.sample{color:var(--muted);font-size:14px;min-width:180px}
@@ -490,11 +483,22 @@ td.sample{color:var(--muted);font-size:14px;min-width:180px}
   .secmap li{grid-template-columns:minmax(0,1fr) max-content}
   .secmap .sbar{grid-column:1/-1;grid-row:2}
 }
+/* On paper: light, everything open; the "?" boxes stay out, their text is the list in the method. */
+@media print{
+  :root:not(#p){${LIGHT}}
+  :root:not(#p) .gll-ico--light{display:inline}:root:not(#p) .gll-ico--dark{display:none}
+  details::details-content{content-visibility:visible;display:block}
+  .toggles,details.mh,.readout{display:none}
+  .full-text{max-height:none}
+  .tablewrap,.gx .gx-table{overflow:visible}
+  .tablewrap table,.gx table{min-width:0}
+  .panel{border-color:transparent;padding:8px 0}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.cell:hover,.cell:focus-visible,.cell.on{transform:none}}
 `;
 
-// Theme: a #theme=light|dark (or ?theme=) in the URL wins, then the stored choice, then light. The
-// system preference is not read: the report opens light unless the reader asks for dark.
+// Theme: a #theme=light|dark (or ?theme=) in the URL wins, then the stored choice, then the system's.
 // Language: #lang=en|uk|pl (or ?lang=) wins, then the stored choice, then English.
 // Strip: hovering or focusing a cell writes its passage, heading and group into the readout.
 const JS = `
@@ -503,7 +507,8 @@ const JS = `
   function param(re){var m=re.exec(location.search+location.hash);return m?m[1]:null}
   function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function effective(){return root.getAttribute("data-theme")==="dark"?"dark":"light"}
+  var sys=window.matchMedia?matchMedia("(prefers-color-scheme:dark)"):{matches:false};
+  function effective(){return root.getAttribute("data-theme")||(sys.matches?"dark":"light")}
   function paint(){var t=effective(),l=root.getAttribute("data-lang")||"en";var b=document.querySelectorAll("[data-set-theme]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-set-theme")===t));var c=document.querySelectorAll("[data-set-lang]");for(var j=0;j<c.length;j++)c[j].setAttribute("aria-pressed",String(c[j].getAttribute("data-set-lang")===l))}
   function applyLang(l){
     root.setAttribute("data-lang",l);root.setAttribute("lang",l==="uk"||l==="pl"?l:"en");
@@ -513,7 +518,10 @@ const JS = `
   var first=param(/[?#&]theme=(light|dark)/)||get(KEY);if(first==="light"||first==="dark")root.setAttribute("data-theme",first);
   var lang=param(/[?#&]lang=(en|uk|pl)/)||get(LKEY);root.setAttribute("data-lang",lang==="uk"||lang==="pl"?lang:"en");
   document.addEventListener("DOMContentLoaded",function(){
-    applyLang(root.getAttribute("data-lang"));paint();
+    applyLang(root.getAttribute("data-lang"));paint();if(sys.addEventListener)sys.addEventListener("change",paint);
+    var printed=[];
+    window.addEventListener("beforeprint",function(){printed=[];var a=document.querySelectorAll("details:not([open]):not(.mh)");for(var i=0;i<a.length;i++){a[i].open=true;printed.push(a[i])}});
+    window.addEventListener("afterprint",function(){for(var i=0;i<printed.length;i++)printed[i].open=false});
     var b=document.querySelectorAll("[data-set-theme]");
     for(var i=0;i<b.length;i++)b[i].addEventListener("click",function(){var t=this.getAttribute("data-set-theme");root.setAttribute("data-theme",t);put(KEY,t);paint()});
     var c=document.querySelectorAll("[data-set-lang]");
@@ -525,7 +533,7 @@ const JS = `
     function closeAll(except){for(var k=0;k<hs.length;k++)if(hs[k]!==except&&hs[k].open)hs[k].open=false}
     document.addEventListener("click",function(e){var t=e.target;while(t&&t!==document&&!(t.tagName==="DETAILS"&&t.classList.contains("mh")))t=t.parentNode;closeAll(t&&t!==document?t:null)});
     document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll(null)});
-    // 2.103: the losses panel is folded; whatever a link points into is unfolded first.
+    // 2.103: details are folded; whatever a link points into is unfolded first.
     function unfold(el){for(var u=el.parentElement;u;u=u.parentElement)if(u.tagName==="DETAILS")u.open=true;var f=el.querySelector?el.querySelector("details.fold"):null;if(f&&f.parentElement===el)f.open=true}
     function toAnchor(){var id=location.hash.slice(1);if(!id||id.indexOf("=")>=0)return;var t=document.getElementById(id);if(t){unfold(t);try{t.scrollIntoView()}catch(e){}}}
     toAnchor();window.addEventListener("hashchange",toAnchor);
@@ -576,8 +584,6 @@ function topBar(eyebrowKey) {
     `<div class="toggle" role="group" ${attr("aria-label", "themeGroup")}><button type="button" data-set-theme="dark" aria-pressed="false">${L("dark")}</button><button type="button" data-set-theme="light" aria-pressed="false">${L("light")}</button></div>`,
     "</div>",
     "</div>",
-    '<div class="deco" aria-hidden="true"></div>',
-    '<div class="corner corner--tl" aria-hidden="true"></div>',
   ];
 }
 
@@ -587,13 +593,12 @@ function footer(madeKey = "footerMade") {
     return `<li><a href="${esc(link.href)}" rel="noopener noreferrer" target="_blank">${ICONS[link.id]}<span>${label}</span></a></li>`;
   }).join("");
   return [
-    '<div class="deco deco--foot" aria-hidden="true"></div>',
-    `<footer class="foot"><div class="foot-made"><span class="mark"><img class="motanka" src="${MOTANKA}" alt="" width="30" height="39"></span><p>${L(madeKey)}</p></div><ul class="links">${links}</ul></footer>`,
+    `<footer class="foot"><p class="foot-made">${L(madeKey)}</p><ul class="links">${links}</ul></footer>`,
   ];
 }
 
 function documentEnd() {
-  return ['<div class="corner corner--br" aria-hidden="true"></div>', "</main>", "</body>", "</html>"];
+  return ["</main>", "</body>", "</html>"];
 }
 
 const SEV_KEY = { high: "sevHigh", medium: "sevMedium", low: "sevLow", info: "sevInfo" };
@@ -675,6 +680,7 @@ export function renderRefusalHtml(reading) {
       ? `<a class="url mono" href="${esc(href)}" rel="noopener noreferrer" target="_blank">${esc(url)}</a>`
       : `<span class="url mono">${esc(url)}</span>`
   );
+  out.push(...pageMeta([readOn(reading.readAt)]));
   out.push("</header>");
   out.push(...refusalBlock(false, reading.reasonCode));
   out.push(...footer("footerMadeRefused"));
@@ -691,24 +697,104 @@ function byLine(judgements, lang) {
 }
 
 /**
- * The three claims a reader has to keep apart, under the header: what the scripts fix, what the
- * model judged (and which model, when the agent said), and that this is no assistant's own pipeline.
+ * The three claims a reader has to keep apart: what the scripts fix, what the model judged (and
+ * which model, when the agent said), and that this is no assistant's own pipeline.
  * judgements: [{ n, j: { agent, model } }], one per page.
  */
-function infoPanel(cap, judgements) {
+function infoBlock(cap, judgements) {
   const link = `<a href="${VECTORSCOPE_URL}" rel="noopener noreferrer" target="_blank">getlooploop.com/vectorscope</a>`;
   const judge = pair(...LANGS.map((lang) => tr("infoJudgeBody", lang, { by: byLine(judgements, lang), link })));
   const badgeOf = (lang, layer) => `<span class="lyr ${layer}">${esc(LAYER_COPY[layer].label[lang])}</span>`;
   const help = '<span class="mhx" aria-hidden="true">?</span>';
   const layersBody = (lang) => tr("infoLayersBody", lang, { measured: badgeOf(lang, "measured"), derived: badgeOf(lang, "derived"), judgement: badgeOf(lang, "judgement"), help });
   return [
-    `<section class="info" ${attr("aria-label", "infoAria")}>${INFO}<div class="info-items">`,
-    `<div><h2>${L("infoSameTitle")} ${layerBadges("measured", "derived")}</h2><p>${L("infoSameBody", { cap })}</p></div>`,
-    `<div><h2>${L("infoJudgeTitle")} ${layerBadges("judgement")}</h2><p>${judge}</p></div>`,
-    `<div><h2>${L("infoNotTitle")}</h2><p>${L("infoNotBody", { cap })}</p></div>`,
-    `<div><h2>${L("infoLayersTitle")}</h2><p>${pair(...LANGS.map(layersBody))}</p></div>`,
-    "</div></section>",
+    `<div class="info" role="group" ${attr("aria-label", "infoAria")}><div class="info-items">`,
+    `<div><h3>${L("infoSameTitle")} ${layerBadges("measured", "derived")}</h3><p>${L("infoSameBody", { cap })}</p></div>`,
+    `<div><h3>${L("infoJudgeTitle")} ${layerBadges("judgement")}</h3><p>${judge}</p></div>`,
+    `<div><h3>${L("infoNotTitle")}</h3><p>${L("infoNotBody", { cap })}</p></div>`,
+    `<div><h3>${L("infoLayersTitle")}</h3><p>${pair(...LANGS.map(layersBody))}</p></div>`,
+    "</div></div>",
   ];
+}
+
+/** Every metric with its formula, unit, threshold and limits: what the "?" boxes say, in one list. */
+function metricsList() {
+  const part = (key, text) => (text ? ` ${pair(...LANGS.map((l) => `<b>${esc(tr(key, l))}:</b> ${esc(text[l])}`))}` : "");
+  return [
+    `<details><summary>${L("metricsList")}</summary><div class="metrics-list">`,
+    ...Object.values(METRICS).map((m) => `<p><b>${pair(...LANGS.map((l) => esc(m.label[l])))}</b> ${layerBadges(m.layer)}<br>${part("helpFormula", m.formula)}${part("helpUnit", m.unit)}${part("helpThreshold", m.threshold)}${part("helpLimits", m.limits)}</p>`),
+    "</div></details>",
+  ];
+}
+
+/** The last panel, folded: how the page was read, who judged what, how each number is computed. */
+function methodPanel(cap, judgements, before = []) {
+  return [
+    ...foldStart("method", L("method"), [], L("methodSub")),
+    ...before,
+    ...infoBlock(cap, judgements),
+    `<p class="fine" style="margin-top:14px">${L("fine")}</p>`,
+    ...metricsList(),
+    ...FOLD_END,
+  ];
+}
+
+/** "Read on 2026-12-26, 10:15 UTC", or nothing when the reading does not say. */
+function readOn(iso) {
+  const at = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(String(iso ?? ""));
+  return at ? L("readOn", { at: `${at[1]}, ${at[2]} UTC` }) : "";
+}
+
+const pageMeta = (parts) => {
+  const shown = parts.filter(Boolean);
+  return shown.length ? [`<div class="pagemeta">${shown.map((p) => `<div>${p}</div>`).join("")}</div>`] : [];
+};
+
+const shownChecks = (checks) => checks.filter((f) => f.code !== "robots_not_checked");
+
+/** How many findings of each severity, as words with a shape. */
+function severityPills(checks) {
+  const shown = shownChecks(checks);
+  return ["high", "medium", "low", "info"]
+    .map((s) => [s, shown.filter((f) => f.severity === s).length])
+    .filter(([, n]) => n)
+    .map(([s, n]) => `<span class="pill sev-${s}">${SV[s]}<span>${n} ${L(SEV_KEY[s])}</span></span>`)
+    .join(" ");
+}
+
+const FIRST_ITEMS = 3;
+
+/**
+ * What to do first: the top of the rewrite plan when the agent wrote one, else the heaviest
+ * findings. `found`: [{ n, checks }], one per page.
+ */
+function firstPanel(plan, found, multi) {
+  const pageTag = (n) => (multi ? `<span class="pill">${L("pageN", { n })}</span>` : "");
+  const items = [];
+  let total = 0;
+  let link = "";
+  if (plan?.items?.length) {
+    total = plan.items.length;
+    link = `<a href="#plan">${L("firstAllPlan", { n: total })}</a>`;
+    for (const item of plan.items.slice().sort((a, b) => a.priority - b.priority).slice(0, FIRST_ITEMS)) items.push(`<div class="what">${pageTag(item.page)}${esc(item.problem)}</div><p class="fx">${esc(item.fix)}</p>`);
+  } else {
+    const rank = { high: 0, medium: 1, low: 2, info: 3 };
+    const all = found.flatMap(({ n, checks }) => shownChecks(checks).map((f) => ({ n, f }))).sort((a, b) => rank[a.f.severity] - rank[b.f.severity]);
+    total = all.length;
+    link = `<a href="#checks">${L("firstAllChecks", { n: total })}</a>`;
+    for (const { n, f } of all.slice(0, FIRST_ITEMS)) {
+      const copy = LANGS.map((l) => checkCopy(f.code, l, safeEvidence(f.evidence)));
+      items.push(`<div class="what">${pageTag(n)}<span class="pill sev-${f.severity}">${SV[f.severity]}${L(SEV_KEY[f.severity])}</span>${pair(...copy.map((c) => c.title))}</div><p class="fx">${pair(...copy.map((c) => c.tell))}</p>`);
+    }
+  }
+  const out = ['<section class="panel" id="first" aria-labelledby="h-first">'];
+  out.push(`<div class="panel-head"><h2 id="h-first">${L("first")}</h2>${layerBadges(plan?.items?.length ? "judgement" : "derived")}</div>`);
+  if (items.length) {
+    out.push(`<ol class="first">${items.map((x, i) => `<li><span class="prio">${i + 1}</span><div>${x}</div></li>`).join("")}</ol>`);
+    if (total > items.length) out.push(`<p class="more">${link}</p>`);
+  } else out.push(`<p class="note">${L("noFindings")}</p>`);
+  out.push("</section>");
+  return out;
 }
 
 // ── 2.102: layers and the "?" beside each number ─────────────────────────────
@@ -738,8 +824,8 @@ export function metricHelp(id) {
   );
 }
 
-/** Badge and "?" for a metric, side by side. */
-const tagged = (id) => `${layerBadges(METRICS[id].layer)}${metricHelp(id)}`;
+/** The "?" of a number; its box names the layer, so the badge is not repeated beside every figure. */
+const tagged = (id) => metricHelp(id);
 
 /** A line under a table: each column's name with its badge and "?". */
 function helpLine(entries) {
@@ -863,13 +949,13 @@ function sectionsBlock(losses) {
 }
 
 /**
- * 2.103: a panel folded shut at the end of the report. The summary line is the panel's title, what
- * it holds and how much fell past the cap, so the number is visible without opening it.
+ * A panel folded shut. The summary line is the panel's title, its layers and the one thing worth
+ * knowing before it is opened (`subHtml`: a count, a score, how much fell past the cap).
  */
-function foldStart(id, titleKey, subKey, pastLine) {
+function foldStart(id, titleHtml, layers = [], subHtml = "", hid = `h-${id}`) {
   return [
-    `<section class="panel" id="${id}" aria-labelledby="h-${id}">`,
-    `<details class="fold"><summary><span class="fold-head"><span class="fold-title" role="heading" aria-level="2" id="h-${id}">${L(titleKey)}</span>${layerBadges("measured", "derived")}<span class="sub">— ${L(subKey)}${pastLine ? ` · ${pastLine}` : ""}</span></span></summary>`,
+    `<section class="panel" id="${id}" aria-labelledby="${hid}">`,
+    `<details class="fold"><summary><span class="fold-head"><span class="fold-title" role="heading" aria-level="2" id="${hid}">${titleHtml}</span>${layers.length ? layerBadges(...layers) : ""}${subHtml ? `<span class="sub">${subHtml}</span>` : ""}</span></summary>`,
     '<div class="fold-body">',
   ];
 }
@@ -879,7 +965,7 @@ const FOLD_END = ["</div>", "</details>", "</section>"];
 function lossesPanel(reading, { compact = false } = {}) {
   const out = [];
   if (!compact) {
-    out.push(...foldStart("losses", "lossesTitle", "lossesFold", hasLosses(reading) ? L("foldPastCap", { n: charsPastCap(reading) }) : ""));
+    out.push(...foldStart("losses", L("lossesTitle"), ["measured", "derived"], `${L("lossesFold")}${hasLosses(reading) ? ` · ${L("foldPastCap", { n: charsPastCap(reading) })}` : ""}`));
     out.push(`<p class="small" style="margin:0 0 10px">${L("lossesSub")}</p>`);
   }
   if (!hasLosses(reading)) {
@@ -911,16 +997,21 @@ function robotsTable(robots, pageUrl) {
   try {
     path = pathOf(pageUrl);
   } catch {}
-  out.push(`<p class="small" style="margin:0 0 8px">${L("robotsFor", { path: `<span class="mono">${esc(path)}</span>` })}</p>`);
+  // The line first; the table has a row per crawler and is folded.
+  const blocked = robots.bots.filter((b) => !b.allowed);
+  out.push(`<p style="margin:0 0 6px">${L("crawlersAllowed", { n: robots.bots.length - blocked.length, of: robots.bots.length })}${blocked.length ? ` ${L("crawlersBlocked", { bots: blocked.map((b) => `<span class="code">${esc(b.token)}</span>`).join(", ") })}` : ""}</p>`);
+  out.push(`<details><summary>${L("crawlersTable")}</summary>`);
+  out.push(`<p class="small" style="margin:8px 0">${L("robotsFor", { path: `<span class="mono">${esc(path)}</span>` })}</p>`);
   out.push('<div class="tablewrap"><table>');
   out.push(`<thead><tr><th>${L("colCrawler")}</th><th>${L("colVendor")}</th><th>${L("colPurpose")}</th><th>${L("colVerdict")}</th><th>${L("colRule")}</th></tr></thead><tbody>`);
   for (const bot of robots.bots) {
     const verdict = bot.allowed ? `<span class="pill good">${SV.good}${L("allowed")}</span>` : `<span class="pill bad">${SV.bad}${L("blocked")}</span>`;
-    const rule = bot.rule ? `<span class="code">${esc(bot.rule)}</span>${bot.group === "*" ? ` <span class="small">${L("groupStar")}</span>` : ""}` : `<span class="small">${L("noRule")}</span>`;
-    const caveat = bot.honours === false ? `<div class="small">${L("mayIgnore")}</div>` : "";
+    const rule = bot.rule ? `<span class="code">${esc(bot.rule)}</span>${bot.group && bot.group !== bot.token ? ` <span class="small">${L("groupVia", { group: esc(bot.group) })}</span>` : ""}` : `<span class="small">${L("noRule")}</span>`;
+    const caveat = (bot.honours === false ? `<div class="small">${L("mayIgnore")}</div>` : "") + (bot.tokenOnly ? `<div class="small">${L("tokenOnly")}</div>` : "");
     out.push(`<tr><td class="code">${esc(bot.token)}</td><td>${esc(bot.vendor)}</td><td>${L(KIND_KEY[bot.kind])}${caveat}</td><td>${verdict}</td><td>${rule}</td></tr>`);
   }
   out.push("</tbody></table></div>");
+  out.push("</details>");
   if (robots.status === "ok") out.push(`<p class="small" style="margin:8px 0 0">${L("robotsSource", { url: `<span class="mono">${esc(robots.url)}</span>` })}</p>`);
   if (robots.status === "none") out.push(`<p class="small" style="margin:8px 0 0">${L("robotsNone", { status: esc(robots.httpStatus) })}</p>`);
   return out;
@@ -1002,13 +1093,10 @@ function findingCard(finding, anchor) {
 
 function checksPanel(reading, checks, anchor) {
   const out = [];
-  out.push('<section class="panel" id="checks" aria-labelledby="h-checks">');
-  out.push(`<div class="panel-head"><h2 id="h-checks">${L("checks")}</h2>${layerBadges("measured", "derived")}${metricHelp("check_verdicts")}<span class="sub">${L("checksSub")}</span></div>`);
-  out.push(`<h3 class="subhead" style="margin-top:0">${L("aiCrawlers")} ${layerBadges("measured")}${metricHelp("robots_verdict")}</h3>`);
-  out.push(...robotsTable(reading.robots, reading.page.url));
-  out.push(...technicalGrid(reading));
-  out.push(`<h3 class="subhead">${L("findings")} ${layerBadges("derived")}${metricHelp("check_verdicts")}</h3>`);
-  const shown = checks.filter((f) => f.code !== "robots_not_checked");
+  const shown = shownChecks(checks);
+  out.push(...foldStart("checks", L("checks"), ["measured", "derived"], shown.length ? `<span class="sevs">${severityPills(checks)}</span>` : L("noFindings")));
+  out.push(`<div class="small" style="margin:0 0 10px">${L("checksSub")} ${metricHelp("check_verdicts")}</div>`);
+  out.push(`<h3 class="subhead" style="margin-top:0">${L("findings")} ${layerBadges("derived")}</h3>`);
   if (shown.length) {
     out.push('<ol class="findings">');
     for (const f of shown) out.push(findingCard(f, anchor));
@@ -1016,15 +1104,18 @@ function checksPanel(reading, checks, anchor) {
   } else {
     out.push(`<p class="note">${L("noFindings")}</p>`);
   }
-  out.push("</section>");
+  out.push(`<h3 class="subhead">${L("aiCrawlers")} ${layerBadges("measured")}${metricHelp("robots_verdict")}</h3>`);
+  out.push(...robotsTable(reading.robots, reading.page.url));
+  out.push(...technicalGrid(reading));
+  out.push(...FOLD_END);
   return out;
 }
 
 function planPanel(plan, anchorFor, multi) {
   if (!plan?.items?.length) return [];
   const out = [];
-  out.push('<section class="panel" id="plan" aria-labelledby="h-plan">');
-  out.push(`<div class="panel-head"><h2 id="h-plan">${L("plan")}</h2>${layerBadges("judgement")}${metricHelp("plan")}<span class="sub">${L("planSub")}</span></div>`);
+  out.push(...foldStart("plan", L("plan"), ["judgement"], L("nItems", { n: plan.items.length })));
+  out.push(`<div class="small" style="margin:0 0 10px">${L("planSub")} ${metricHelp("plan")}</div>`);
   out.push('<ol class="plan">');
   for (const item of plan.items) {
     const anchor = anchorFor(item.page);
@@ -1040,7 +1131,7 @@ function planPanel(plan, anchorFor, multi) {
     out.push("</li>");
   }
   out.push("</ol>");
-  out.push("</section>");
+  out.push(...FOLD_END);
   return out;
 }
 
@@ -1062,9 +1153,8 @@ function querySummary(queries, n) {
 function queriesPanelSingle(queries, n, anchor) {
   if (!queries?.length) return [];
   const out = [];
-  out.push('<section class="panel" id="queries" aria-labelledby="h-queries">');
-  out.push(`<div class="panel-head"><h2 id="h-queries">${L("queries")}</h2>${layerBadges("judgement")}${metricHelp("query_verdicts")}<span class="sub">${L("queriesSub")}</span></div>`);
-  out.push(`<p class="note" style="margin-bottom:12px">${querySummary(queries, n)}</p>`);
+  out.push(...foldStart("queries", L("queries"), ["judgement"], querySummary(queries, n)));
+  out.push(`<div class="small" style="margin:0 0 10px">${L("queriesSub")} ${metricHelp("query_verdicts")}</div>`);
   out.push('<div class="tablewrap"><table>');
   out.push(`<thead><tr><th>${L("colQuery")}</th><th>${L("colBest")}</th><th>${L("colAnswer")}</th><th>${L("colCitable")}</th><th>${L("colQuote")}</th></tr></thead><tbody>`);
   for (const q of queries) {
@@ -1074,22 +1164,22 @@ function queriesPanelSingle(queries, n, anchor) {
     out.push(`<tr><td>${esc(q.query)}${src}</td><td class="num">${best}</td><td>${verdictPill(r)}</td><td>${r.citable ? `<span class="yes">${L("yes")}</span>` : `<span class="gap">${L("no")}</span>`}</td><td class="quote">${r.quote ? `<q>${esc(r.quote)}</q>` : "—"}</td></tr>`);
   }
   out.push("</tbody></table></div>");
-  out.push("</section>");
+  out.push(...FOLD_END);
   return out;
 }
 
 function factsPanelSingle(facts, n, anchor) {
   if (!facts?.length) return [];
   const out = [];
-  out.push('<section class="panel" id="facts" aria-labelledby="h-facts">');
-  out.push(`<div class="panel-head"><h2 id="h-facts">${L("facts")}</h2>${layerBadges("judgement")}${metricHelp("facts")}<span class="sub">${L("factsSub")}</span></div>`);
+  out.push(...foldStart("facts", L("facts"), ["judgement"], L("nFacts", { n: facts.length })));
+  out.push(`<div class="small" style="margin:0 0 10px">${L("factsSub")} ${metricHelp("facts")}</div>`);
   out.push('<div class="tablewrap"><table>');
   out.push(`<thead><tr><th>${L("colFact")}</th><th>${L("passagesLabel")}</th></tr></thead><tbody>`);
   for (const f of facts) {
     out.push(`<tr><td>${esc(f.fact)}</td><td class="num">${(f.pages[n] || []).map((i) => `<a class="mono" href="#${anchor(i)}">#${i}</a>`).join(" ")}</td></tr>`);
   }
   out.push("</tbody></table></div>");
-  out.push("</section>");
+  out.push(...FOLD_END);
   return out;
 }
 
@@ -1253,16 +1343,15 @@ function vocabularyPanel(lens, groupCount) {
   const chip = (k) =>
     `<li class="chip${k.scope ? " scope" : ""}" ${attr("title", "kwTitleAttr", { count: k.count, passages: k.passages ?? "?", groups: k.groups, total: groupCount })}>${esc(k.term)} <span class="chip-n">×${fmt(k.count)}${k.passages !== undefined ? ` · ${k.passages}p` : ""} · ${k.groups}/${groupCount}</span></li>`;
   const out = [];
-  out.push('<section class="panel" id="vocabulary" aria-labelledby="h-kw">');
-  out.push(`<div class="panel-head"><h2 id="h-kw">${L("kwTitle")}</h2>${layerBadges("derived")}${metricHelp("vocabulary")}</div>`);
-  out.push(`<p class="note honest" style="margin-bottom:14px">${L("kwHonest", { link: `<a href="https://www.getlooploop.com/voicescope" rel="noopener noreferrer" target="_blank">getlooploop.com/voicescope</a>` })}</p>`);
+  out.push(...foldStart("vocabulary", L("kwTitle"), ["derived"], (phrases.length ? phrases : narrative).slice(0, 3).map((k) => esc(k.term)).join(" · "), "h-kw"));
+  out.push(`<div class="note honest" style="margin-bottom:14px">${L("kwHonest", { link: `<a href="https://www.getlooploop.com/voicescope" rel="noopener noreferrer" target="_blank">getlooploop.com/voicescope</a>` })} ${metricHelp("vocabulary")}</div>`);
   out.push(`<h3 class="subhead" style="margin-top:0">${L("phrasesTitle")}</h3>`);
   out.push(`<p class="small" style="margin:0 0 8px">${L("phrasesNote")}</p>`);
   out.push(phrases.length ? `<ul class="chips phrases">${phrases.map(chip).join("")}</ul>` : `<p class="note">${L("noPhrases")}</p>`);
   out.push(`<h3 class="subhead">${L("narrativeTitle")}</h3>`);
   out.push(`<p class="small" style="margin:0 0 8px">${L("narrativeNote")}</p>`);
   out.push(narrative.length ? `<ul class="chips">${narrative.map(chip).join("")}</ul>` : `<p class="note">${L("none")}</p>`);
-  out.push("</section>");
+  out.push(...FOLD_END);
   return out;
 }
 
@@ -1323,34 +1412,30 @@ export function renderHtml(reading, lens, extras = {}) {
       : `<span class="url mono">${esc(page.url)}</span>`
   );
   if (page.url !== page.requestedUrl) out.push(`<p class="note">${L("askedFor", { url: `<span class="mono">${esc(page.requestedUrl)}</span>` })}</p>`);
-  out.push('<ul class="meta">');
-  out.push(`<li class="tag">${L("words", { n: page.wordCount })}${tagged("words")}</li>`);
-  out.push(`<li class="tag">${L("headingsFound", { n: page.headings })}${tagged("headings")}</li>`);
-  out.push(`${page.noindex ? `<li class="tag warn">${L("noindexYes")}` : `<li class="tag">${L("noindexNo")}`}${layerBadges("measured")}</li>`);
-  out.push("</ul>");
+  out.push(
+    ...pageMeta([
+      readOn(reading.readAt),
+      `${L("words", { n: page.wordCount })}${tagged("words")}`,
+      `${L("headingsFound", { n: page.headings })}${tagged("headings")}`,
+      page.noindex ? `<span class="tag warn">${L("noindexYes")}</span>` : L("noindexNo"),
+    ])
+  );
   out.push(...updateBlock(extras.updateText));
   out.push("</header>");
-  out.push(...infoPanel(cap, [{ n: 1, j: lens.judgement }]));
   // If the AI crawlers that answer people are blocked, that is said first.
   out.push(...bannerFor(reading.robots));
 
-  // ── pipeline + counters
+  // ── the result: one sentence, what the checks found, the counters
   out.push('<section class="panel" aria-labelledby="h-result">');
-  out.push(`<div class="panel-head"><h2 id="h-result" class="eyebrow">${L("result")}</h2>${layerBadges("measured", "derived")}<span class="sub">${L("whatMachineReads")}</span></div>`);
-  out.push('<ol class="pipeline">');
-  const steps = [
-    ["fetched", ""],
-    ["extracted", L("nWords", { n: page.wordCount })],
-    ["chunked", L("nPassages", { n: page.chunksIndexed })],
-    ["grouped", L("nGroups", { n: groupCount })],
-  ];
-  steps.forEach(([name, detail], i) => {
-    out.push(`<li>${i ? ARROW : ""}<span class="step">${CHECK}${L(name)}${detail ? ` <small>${detail}</small>` : ""}</span></li>`);
-  });
-  out.push("</ol>");
-  out.push(`<p class="pipeline-note">${L("pipelineNote", { headings: page.headings, chars: page.charsIndexed, repeats: lens.duplicates })}</p>`);
+  out.push(`<div class="panel-head"><h2 id="h-result">${L("result")}</h2>${layerBadges("measured", "derived")}</div>`);
+  out.push(`<p class="say${capCut ? " full" : ""}">${closingSentence(reading)}</p>`);
+  if (extras.queries?.length) out.push(`<p class="note"><a href="#queries">${L("queries")}</a>: ${querySummary(extras.queries, 1)}</p>`);
+  const found = shownChecks(checks);
+  if (extras.checks) out.push(`<p class="sevs"><a href="#checks">${L("nFindings", { n: found.length })}</a> ${severityPills(checks)}</p>`);
   out.push(...countersBlock(reading));
   out.push("</section>");
+
+  out.push(...firstPanel(extras.plan, [{ n: 1, checks }], false));
 
   // ── reading strip
   out.push('<section class="panel" aria-labelledby="h-strip">');
@@ -1364,16 +1449,16 @@ export function renderHtml(reading, lens, extras = {}) {
   out.push(...queriesPanelSingle(extras.queries, 1, anchor));
 
   // ── groups
-  out.push('<section class="panel" aria-labelledby="h-groups">');
-  out.push(`<div class="panel-head"><h2 id="h-groups">${L("groupsTitle")}</h2>${layerBadges("judgement")}${metricHelp("groups")}<span class="sub">${L("groupsSub", { n: groupCount })}</span></div>`);
+  out.push(...foldStart("groups", L("groupsTitle"), ["judgement"], L("nGroups", { n: groupCount })));
+  out.push(`<div class="small" style="margin:0 0 10px">${L("groupsSub", { n: groupCount })} ${metricHelp("groups")}</div>`);
   out.push(...groupCards(lens, extras.topicsById ?? null));
   out.push(`<p class="explain">${L("groupsExplain")}</p>`);
   out.push(helpLine([["chars", "group_chars"], ["ofIndexed", "group_share"]]));
-  out.push("</section>");
+  out.push(...FOLD_END);
 
   // ── passages by group
-  out.push('<section class="panel" aria-labelledby="h-passages">');
-  out.push(`<div class="panel-head"><h2 id="h-passages">${L("passagesTitle")}</h2>${layerBadges("measured")}${metricHelp("passage_chars")}<span class="sub">${L("passagesSub", { n: PREVIEW_CHARS })}</span></div>`);
+  out.push(...foldStart("passages", L("passagesTitle"), ["measured"], L("nPassages", { n: page.chunksIndexed })));
+  out.push(`<div class="small" style="margin:0 0 10px">${L("passagesSub", { n: PREVIEW_CHARS })} ${metricHelp("passage_chars")}</div>`);
   for (const g of lens.groups) {
     out.push(`<div class="pgroup" style="${colour(g.id)}">`);
     out.push(`<div class="pgroup-head"><span class="sw"></span><h3>${g.id} · ${esc(oneLine(displayLabel(g)))}</h3><small>${L("nPassages", { n: g.chunkCount })}</small></div>`);
@@ -1400,12 +1485,11 @@ export function renderHtml(reading, lens, extras = {}) {
     out.push("</div>");
   }
   if (capCut) out.push(`<p class="cut">${L("outsideCap", { n: charsPastCap(reading) })}</p>`);
-  out.push("</section>");
+  out.push(...FOLD_END);
 
   // ── side-path content
   const side = lens.chunks.filter((c) => c.contentRole !== "main");
-  out.push('<section class="panel" aria-labelledby="h-side">');
-  out.push(`<div class="panel-head"><h2 id="h-side">${L("sideTitle")}</h2>${layerBadges("derived")}</div>`);
+  out.push(...foldStart("side", L("sideTitle"), ["derived"], side.length ? L("nPassages", { n: side.length }) : L("none")));
   if (side.length) {
     out.push(`<p class="note">${L("sideSome", { n: side.length })}</p>`);
     out.push('<ul class="sides">');
@@ -1416,7 +1500,7 @@ export function renderHtml(reading, lens, extras = {}) {
   } else {
     out.push(`<p class="note">${L("sideNone")}</p>`);
   }
-  out.push("</section>");
+  out.push(...FOLD_END);
 
   out.push(...vocabularyPanel(lens, groupCount));
 
@@ -1426,17 +1510,26 @@ export function renderHtml(reading, lens, extras = {}) {
   if (extras.generated) {
     const j = extras.generated.judgement;
     const by = j ? [j.model ? esc(j.model) : null, j.agent ? esc(j.agent) : null].filter(Boolean).join(" · ") || null : null;
-    out.push(renderGeneratedHtml(extras.generated, { tag: (layers) => layerBadges(...layers), help: metricHelp, anchor: (i) => `#${anchor(i)}`, by }));
+    const score = extras.generated.page?.score;
+    const fold = foldStart("generated", L("generatedTitle"), ["derived", "judgement"], score ? L("patternScore", { n: score.value }) : "").join("\n");
+    out.push(renderGeneratedHtml(extras.generated, { start: fold, end: FOLD_END.join("\n"), tag: (layers) => layerBadges(...layers), help: metricHelp, anchor: (i) => `#${anchor(i)}`, by }));
   }
 
   // ── 2.102: where the text goes; 2.103: last, folded
   out.push(...lossesPanel(reading));
 
-  // ── closing
-  out.push('<section class="panel" aria-label="Closing">');
-  out.push(`<p class="closing${capCut ? " full" : ""}">${closingSentence(reading)}</p>`);
-  out.push(`<p class="fine">${L("fine")}</p>`);
-  out.push("</section>");
+  // ── the method, last
+  const steps = [
+    ["fetched", ""],
+    ["extracted", L("nWords", { n: page.wordCount })],
+    ["chunked", L("nPassages", { n: page.chunksIndexed })],
+    ["grouped", L("nGroups", { n: groupCount })],
+  ];
+  const pipeline = [
+    `<ol class="pipeline">${steps.map(([name, detail], i) => `<li>${i ? ARROW : ""}<span class="step">${CHECK}${L(name)}${detail ? ` <small>${detail}</small>` : ""}</span></li>`).join("")}</ol>`,
+    `<p class="pipeline-note" style="margin-bottom:14px">${L("pipelineNote", { headings: page.headings, chars: page.charsIndexed, repeats: lens.duplicates })}</p>`,
+  ];
+  out.push(...methodPanel(cap, [{ n: 1, j: lens.judgement }], pipeline));
   out.push(...footer());
   out.push(...documentEnd());
   return out.join("\n") + "\n";
@@ -1452,7 +1545,7 @@ function lossTablePanel(pages, short) {
   const out = [];
   const measured = pages.filter((p) => hasLosses(p.reading));
   const past = measured.reduce((sum, p) => sum + charsPastCap(p.reading), 0);
-  out.push(...foldStart("losses", "lossTable", "lossTableFold", measured.length ? L("foldPastCapAll", { n: past }) : ""));
+  out.push(...foldStart("losses", L("lossTable"), ["measured", "derived"], `${L("lossTableFold")}${measured.length ? ` · ${L("foldPastCapAll", { n: past })}` : ""}`));
   out.push(`<p class="small" style="margin:0 0 10px">${L("lossTableSub")}</p>`);
   out.push('<div class="tablewrap"><table>');
   out.push(`<thead><tr><th>${L("colPage")}</th><th>${L("colRaw")}</th><th>${L("colRemoved")}</th><th>${L("colKept")}</th><th>${L("colUnique")}</th><th>${L("colPastCap")}</th><th>${L("colSectionsCut")}</th></tr></thead><tbody>`);
@@ -1480,6 +1573,17 @@ function lossTablePanel(pages, short) {
   }
   out.push(...FOLD_END);
   return out;
+}
+
+/** "Page 1 wins 4 of 8 queries · Page 2 wins 2 of 8 queries · 2 ties", from the query test. */
+function winsSentence(queries, pages) {
+  const won = queries.map((q) => queryWinner(q));
+  const parts = pages.map((p) => L("cmpWins", { page: p.n, n: won.filter((w) => !w.tie && w.winners.includes(p.n)).length, of: queries.length }));
+  const ties = won.filter((w) => w.tie).length;
+  const none = won.filter((w) => !w.winners.length).length;
+  if (ties) parts.push(L("cmpTies", { n: ties }));
+  if (none) parts.push(L("cmpNone", { n: none }));
+  return parts.join(" · ");
 }
 
 function hostOf(url) {
@@ -1513,33 +1617,31 @@ export function renderCompareHtml(data) {
   }
   for (const r of refused) out.push(`<li class="tag warn"><b>${r.n}</b> ${esc(clip(hostOf(r.url), 60))} · ${L("refusedTag")}</li>`);
   out.push("</ul>");
+  out.push(...pageMeta([readOn(data.readAt ?? pages[0].reading.readAt)]));
   out.push(...updateBlock(data.updateText));
   out.push("</header>");
-  out.push(...infoPanel(pages[0].reading.page.chunkCap, pages.map((p) => ({ n: p.n, j: p.lens.judgement }))));
   for (const p of pages) out.push(...bannerFor(p.reading.robots, `${L("pageN", { n: p.n })} · `));
 
   // ── pages overview
   out.push('<section class="panel" aria-labelledby="h-pages">');
-  out.push(`<div class="panel-head"><h2 id="h-pages">${L("pagesTitle")}</h2>${layerBadges("measured", "derived")}</div>`);
+  out.push(`<div class="panel-head"><h2 id="h-pages">${L("result")}</h2>${layerBadges("measured", "derived", ...(queries?.length ? ["judgement"] : []))}</div>`);
+  if (queries?.length) out.push(`<p class="say">${winsSentence(queries, pages)}</p>`);
+  else for (const p of pages) out.push(`<p class="note"><b>${L("pageN", { n: p.n })}.</b> ${closingSentence(p.reading)}</p>`);
+  out.push('<div style="margin-top:12px"></div>');
   out.push('<div class="tablewrap"><table>');
   out.push(`<thead><tr><th>${L("colPage")}</th><th>${L("colWords")}</th><th>${L("colPassages")}</th><th>${L("colPastCap")}</th><th>${L("colBlocked")}</th><th>${L("colFindings")}</th></tr></thead><tbody>`);
   for (const p of pages) {
     const pg = p.reading.page;
     const blocked = (p.reading.robots?.bots || []).filter((b) => !b.allowed).map((b) => b.token);
-    const high = p.checks.filter((f) => f.severity === "high").length;
-    const medium = p.checks.filter((f) => f.severity === "medium").length;
-    const low = p.checks.filter((f) => f.severity === "low").length;
-    const sev = [
-      high ? `<span class="pill sev-high">${SV.high}${high} ${L("sevHigh")}</span>` : "",
-      medium ? `<span class="pill sev-medium">${SV.medium}${medium} ${L("sevMedium")}</span>` : "",
-      low ? `<span class="pill sev-low">${SV.low}${low} ${L("sevLow")}</span>` : "",
-    ].filter(Boolean).join(" ");
+    const sev = severityPills(p.checks);
     out.push(
       `<tr><td>${short(p)}<div class="small">${esc(clip(pg.title, 70))}</div></td><td class="num">${fmt(pg.wordCount)}</td><td class="num">${pg.chunksIndexed}/${pg.chunkCap}</td><td class="num">${fmt(charsPastCap(p.reading))}</td><td>${blocked.length ? `<span class="code">${esc(blocked.join(", "))}</span>` : "—"}</td><td>${sev || "—"}</td></tr>`
     );
   }
   out.push("</tbody></table></div>");
   out.push("</section>");
+
+  out.push(...firstPanel(plan, pages.map((p) => ({ n: p.n, checks: p.checks })), true));
 
   // ── topic table
   out.push('<section class="panel" id="topics" aria-labelledby="h-topics">');
@@ -1569,8 +1671,8 @@ export function renderCompareHtml(data) {
 
   // ── queries
   if (queries?.length) {
-    out.push('<section class="panel" id="queries" aria-labelledby="h-queries">');
-    out.push(`<div class="panel-head"><h2 id="h-queries">${L("winners")}</h2>${layerBadges("judgement")}${metricHelp("query_verdicts")}<span class="sub">${L("queriesSub")}</span></div>`);
+    out.push(...foldStart("queries", L("winners"), ["judgement"], L("nQueries", { n: queries.length })));
+    out.push(`<div class="small" style="margin:0 0 10px">${L("queriesSub")} ${metricHelp("query_verdicts")}</div>`);
     out.push('<ul class="samples" style="margin:0 0 12px">');
     for (const p of pages) out.push(`<li>${short(p)}: ${querySummary(queries, p.n)}</li>`);
     out.push("</ul>");
@@ -1591,13 +1693,13 @@ export function renderCompareHtml(data) {
       out.push(`<tr><td>${esc(q.query)}<div class="small">${L(q.source === "user" ? "srcUser" : "srcGenerated")}</div></td>${cells}<td>${win}</td></tr>`);
     }
     out.push("</tbody></table></div>");
-    out.push("</section>");
+    out.push(...FOLD_END);
   }
 
   // ── facts
   if (facts?.length) {
-    out.push('<section class="panel" id="facts" aria-labelledby="h-facts">');
-    out.push(`<div class="panel-head"><h2 id="h-facts">${L("factGaps")}</h2>${layerBadges("judgement")}${metricHelp("facts")}<span class="sub">${L("factGapsSub")}</span></div>`);
+    out.push(...foldStart("facts", L("factGaps"), ["judgement"], L("nFacts", { n: facts.length })));
+    out.push(`<div class="small" style="margin:0 0 10px">${L("factGapsSub")} ${metricHelp("facts")}</div>`);
     out.push('<div class="tablewrap"><table>');
     out.push(`<thead><tr><th>${L("colFact")}</th>${pages.map((p) => `<th>${L("pageN", { n: p.n })}</th>`).join("")}</tr></thead><tbody>`);
     for (const f of facts) {
@@ -1617,14 +1719,24 @@ export function renderCompareHtml(data) {
       out.push(`<li>${short(p)}: ${L("onlyHere")} <b>${factCmp.unique[p.n].length}</b> · ${L("notStated")} <b>${factCmp.lacking[p.n].length}</b></li>`);
     }
     out.push("</ul>");
-    out.push("</section>");
+    out.push(...FOLD_END);
   }
 
   out.push(...planPanel(plan, anchorFor, true));
 
-  // ── robots by page, then findings by page
-  out.push('<section class="panel" id="checks" aria-labelledby="h-crawlers">');
-  out.push(`<div class="panel-head"><h2 id="h-crawlers">${L("crawlersByPage")}</h2>${layerBadges("measured")}${metricHelp("robots_verdict")}</div>`);
+  // ── findings by page, then robots by page
+  out.push(...foldStart("checks", L("findingsByPage"), ["measured", "derived"], pages.map((p) => `${L("pageN", { n: p.n })}: ${L("nFindings", { n: shownChecks(p.checks).length })}`).join(" · ")));
+  for (const p of pages) {
+    out.push(`<div class="pagesec"><h3>${short(p)}</h3>`);
+    const shown = shownChecks(p.checks);
+    if (shown.length) {
+      out.push('<ol class="findings">');
+      for (const f of shown) out.push(findingCard(f, anchorFor(p.n)));
+      out.push("</ol>");
+    } else out.push(`<p class="note">${L("noFindings")}</p>`);
+    out.push("</div>");
+  }
+  out.push(`<h3 class="subhead" id="h-crawlers">${L("crawlersByPage")} ${layerBadges("measured")}${metricHelp("robots_verdict")}</h3>`);
   const bots = pages.find((p) => p.reading.robots?.bots?.length)?.reading.robots.bots ?? [];
   if (bots.length) {
     out.push('<div class="tablewrap"><table>');
@@ -1637,28 +1749,16 @@ export function renderCompareHtml(data) {
           return `<td>${b.allowed ? `<span class="pill good">${SV.good}${L("allowed")}</span>` : `<span class="pill bad">${SV.bad}${L("blocked")}</span>`}${b.rule ? `<div class="code small">${esc(b.rule)}</div>` : ""}</td>`;
         })
         .join("");
-      out.push(`<tr><td class="code">${esc(bot.token)}<div class="small">${esc(bot.vendor)}</div></td><td>${L(KIND_KEY[bot.kind])}</td>${cells}</tr>`);
+      out.push(`<tr><td class="code">${esc(bot.token)}<div class="small">${esc(bot.vendor)}</div></td><td>${L(KIND_KEY[bot.kind])}${bot.tokenOnly ? `<div class="small">${L("tokenOnly")}</div>` : ""}</td>${cells}</tr>`);
     }
     out.push("</tbody></table></div>");
   } else {
     out.push(`<p class="note">${L("robotsNotChecked")}</p>`);
   }
-  out.push(`<h3 class="subhead">${L("findingsByPage")}</h3>`);
-  for (const p of pages) {
-    out.push(`<div class="pagesec"><h3>${short(p)}</h3>`);
-    const shown = p.checks.filter((f) => f.code !== "robots_not_checked");
-    if (shown.length) {
-      out.push('<ol class="findings">');
-      for (const f of shown) out.push(findingCard(f, anchorFor(p.n)));
-      out.push("</ol>");
-    } else out.push(`<p class="note">${L("noFindings")}</p>`);
-    out.push("</div>");
-  }
-  out.push("</section>");
+  out.push(...FOLD_END);
 
   // ── each page's reading, compact
-  out.push('<section class="panel" aria-labelledby="h-each">');
-  out.push(`<div class="panel-head"><h2 id="h-each">${L("readingByPage")}</h2>${layerBadges("measured", "judgement")}</div>`);
+  out.push(...foldStart("each", L("readingByPage"), ["measured", "judgement"], pages.map((p) => `${L("pageN", { n: p.n })}: ${L("nPassages", { n: p.reading.page.chunksIndexed })}`).join(" · ")));
   for (const p of pages) {
     const anchor = anchorFor(p.n);
     out.push(`<div class="pagesec"><h3>${short(p)}</h3>`);
@@ -1680,14 +1780,12 @@ export function renderCompareHtml(data) {
     out.push(...refusalBlock(true, r.reasonCode));
     out.push("</div>");
   }
-  out.push("</section>");
+  out.push(...FOLD_END);
 
-  // ── 2.102: the same waterfall for every page; 2.103: last, folded
+  // ── 2.102: the same waterfall for every page
   out.push(...lossTablePanel(pages, short));
 
-  out.push('<section class="panel" aria-label="Closing">');
-  out.push(`<p class="fine" style="margin:0">${L("fine")}</p>`);
-  out.push("</section>");
+  out.push(...methodPanel(pages[0].reading.page.chunkCap, pages.map((p) => ({ n: p.n, j: p.lens.judgement }))));
   out.push(...footer());
   out.push(...documentEnd());
   return out.join("\n") + "\n";

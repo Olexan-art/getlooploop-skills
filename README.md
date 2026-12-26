@@ -2,7 +2,7 @@ English · [Українська](README.uk.md) · [Polski](README.pl.md)
 
 # GetLoopLoop skills
 
-Vectorscope skill **2.116**. Versions count in thousandths (2.101, 2.102, …), so the first number moves only on a breaking change.
+Vectorscope skill **2.117**. Versions count in thousandths (2.101, 2.102, …), so the first number moves only on a breaking change.
 
 Agent Skills from [GetLoopLoop](https://www.getlooploop.com), for claude.ai and the Claude desktop app, Claude Code, Codex, opencode, Hermes Agent and other agents that load `SKILL.md` skills.
 
@@ -22,22 +22,22 @@ It does not rank your page, decide who wrote it, or predict what any assistant w
 ## Features
 
 - **The machine's reading:** the exact fetch, extraction, chunking and 26-passage cap of the live tool; how many words survive, how many passages they become, what falls past the cap.
-- **Measured, derived, judgement:** every section and number carries a tag saying whether the parser measured it, a fixed formula derived it, or the agent judged it; the export splits into `measured` and `judgement` the same way.
-- **How generated the text sounds** (2.111, the last open section, above *Where the text goes*): the Pattern score of the GetLoopLoop [PatternScope](https://www.getlooploop.com/patternscope) over the page's text (stock phrases, repeated sentence shapes, sentences that open the same way, claims with no number or name; the web tool's rules, with two adjustments for a whole page rather than a pasted text, for English, Ukrainian and Spanish), the words language models overuse counted beside it, and the agent's swap test: which passages would fit a competitor's page with only the name changed. Passage by passage, with the findings behind every point; where the script and the agent disagree, both are shown. Not an authorship detector, and the block says so.
-- **Where the text goes** (at the end of the report, folded under a line that gives the characters past the cap): a character waterfall from the raw HTML to the passages (removed by the cleaner, kept, in passages without double-counting the overlap, past the cap), a table of what the cleaner removed and why (the element, its CSS path, its characters, how its text begins), and a map of how much of each section reached a passage.
+- **Measured, derived, judgement:** every section carries a tag, and every number has one behind its "?", saying whether the parser measured it, a fixed formula derived it, or the agent judged it; the export splits into `measured` and `judgement` the same way.
+- **How generated the text sounds** (2.111): the Pattern score of the GetLoopLoop [PatternScope](https://www.getlooploop.com/patternscope) over the page's text (stock phrases, repeated sentence shapes, sentences that open the same way, claims with no number or name; the web tool's rules, with two adjustments for a whole page rather than a pasted text, for English, Ukrainian and Spanish), the words language models overuse counted beside it, and the agent's swap test: which passages would fit a competitor's page with only the name changed. Passage by passage, with the findings behind every point; where the script and the agent disagree, both are shown. Not an authorship detector, and the block says so.
+- **Where the text goes** (folded, under a line that gives the characters past the cap): a character waterfall from the raw HTML to the passages (removed by the cleaner, kept, in passages without double-counting the overlap, past the cap), a table of what the cleaner removed and why (the element, its CSS path, its characters, how its text begins), and a map of how much of each section reached a passage.
 - **Every number explained:** a "?" beside each number opens its formula, unit, threshold and known limits, in English, Ukrainian or Polish; the Markdown ends with the same list and the export carries it as a `metrics` dictionary.
 - **An honest past-the-cap count:** characters past the cap are counted from the unique text in passages, so a page whose cap cut a tail no longer reads 0; the 2.101 number stays in the export as `charsUnread`.
-- **AI crawlers first:** robots.txt checked for GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Google-Extended, Googlebot, Bingbot and CCBot, with RFC 9309 matching. If the crawlers that answer people are blocked, the report says so before anything else.
+- **AI crawlers first:** robots.txt checked for 27 names from OpenAI, Anthropic, Perplexity, Google, Microsoft, Apple, Meta, Amazon, DuckDuckGo, Mistral AI, You.com and Common Crawl, with RFC 9309 matching. Each name is in its vendor's own documentation, and the report says what it is for: search, a user's request or training ([the list](skills/vectorscope/references/checks.md#ai-crawler-tokens)). If the crawlers that answer people are blocked, the report says so before anything else.
 - **Automatic checks**, each with a code, the passages it rests on and the evidence: FAQ answers that lost their questions, one heading carrying too much of the page, passages cut mid-sentence, navigation inside the content, thin sections, truncated teasers, the same claim in every section, canonical, JSON-LD and meta description.
 - **Response headers and accessibility:** the `X-Robots-Tag` and `Cache-Control` headers are read and checked (a header noindex is as serious as meta robots), and the page's images and heading order are read for missing alt text, filename-only alt, level jumps and multiple h1.
 - **The page's vocabulary, phrases first:** the two-to-four-word phrases the page owns, ranked by how many passages use them, then its narrative words. What the page says, not search demand.
 - **Grouping by the agent's reading:** the passages grouped by subject and named, with the page's own heading or keywords kept as the label source.
 - **Query test:** 5 to 10 typical questions (yours or the agent's), the best passage for each, whether it answers completely, and the exact words a retriever could quote.
 - **Rewrite plan:** prioritised fixes tied to the checks, with before → after rewrites for the weakest passages.
-- **Compare 2 to 5 pages** on one shared topic dictionary: a topic × page table, topic gaps, fact gaps, and who wins each query.
+- **Compare 2 to 5 pages** on one shared topic dictionary, read side by side (pages of one site one after another): a topic × page table, topic gaps, fact gaps, and who wins each query.
 - **Before and after:** diff a page against an earlier reading.
 - **Optional JavaScript render** with a local Chrome or Chromium, to see how much of the page only exists after scripts run.
-- **One self-contained HTML report** with no network requests, readable on a phone, its interface in English, Ukrainian or Polish; plus Markdown and JSON.
+- **One self-contained HTML report** with no network requests, short on a phone: the result first, then what to do first, then the details, folded, and the method last. It follows the system's light or dark theme, prints with everything open, and has its interface in English, Ukrainian or Polish; plus Markdown and JSON.
 
 Why the groups are "the agent's reading": the live tool groups passages by comparing their embeddings. This skill makes no model or embedding calls, so the agent that runs it reads the passages and groups them by subject instead. The fetching, the cutting, the cap and the checks are deterministic; the grouping, the query verdicts and the plan are a judgement, and the scripts validate each of them (every quote must be verbatim from its passage). For the embedding-based reading with the map, use the free tool at https://www.getlooploop.com/vectorscope.
 
@@ -51,9 +51,9 @@ The same block with the interface in Polish:
 
 ![How generated the text sounds, in Polish](docs/report-generated-pl.png)
 
-The tags beside every section and number, and the info panel that explains them:
+The method, the last section: how the page was read, what the agent judged, and what the tags mean:
 
-![Info panel and the measured, derived and judgement tags](docs/report-layers.png)
+![The method section and the measured, derived and judgement tags](docs/report-layers.png)
 
 Where the text goes, from the raw HTML to the passages:
 
@@ -69,11 +69,11 @@ The "?" beside a number: its formula, unit, threshold and limits:
 
 ![A metric's explanation, open](docs/report-metric-help.png)
 
-The top of the report: the pipeline, the counters and the reading strip:
+The top of the report: the result, the counters and what to do first:
 
-![Report header: pipeline, counters, reading strip](docs/report-light.png)
+![Top of the report: result, counters, what to do first](docs/report-light.png)
 
-The same report with the dark theme switched on:
+The same report in the dark theme:
 
 ![Report header, dark theme](docs/report-dark.png)
 
@@ -81,7 +81,7 @@ The same report with the interface in Ukrainian (page content is never translate
 
 ![Report in Ukrainian](docs/report-uk.png)
 
-The checks: the AI-crawler table first, then the technical markup and the findings, each with its passages and what to do:
+The checks: the findings first, each with its passages and what to do, then the AI crawlers and the technical markup:
 
 ![AI crawler table and checks](docs/report-checks.png)
 
@@ -97,7 +97,7 @@ The page's vocabulary: the phrases it owns first, its narrative words second:
 
 ![Phrases this page owns, then narrative words](docs/report-vocabulary.png)
 
-Comparing two pages: topics × pages, topic gaps, and who wins each query:
+Comparing two pages: who wins the queries, what to do first, topics × pages and topic gaps:
 
 ![Compare mode](docs/report-compare.png)
 
@@ -105,7 +105,7 @@ The footer, and the report on a phone:
 
 ![Footer](docs/report-footer.png)
 
-Three real runs are in [`examples/`](examples), each with the files the agent wrote in [`examples/judgement/`](examples/judgement). The two single-page reports were rendered again with 2.111 on 18 October; the comparison is the 2.110 report, because web.dev now declares a Russian version and a comparison needs two readable pages:
+Three real runs are in [`examples/`](examples), each with the files the agent wrote in [`examples/judgement/`](examples/judgement). The reports were rendered again with 2.117 from the readings of October, so their crawler tables hold the 12 names checked then. The comparison cannot be read again: web.dev now declares a Russian version, and a comparison needs two readable pages:
 
 - the Vectorscope page itself, which needs 17 passages and loses nothing to the cap; its Pattern score is 1 of 100 with no marker words, and the swap test finds 4 of its 17 passages generic ([HTML](examples/getlooploop-vectorscope.html), [Markdown](examples/getlooploop-vectorscope.md), [JSON](examples/getlooploop-vectorscope.json));
 - the Wikipedia article on large language models, which fills every slot and leaves 55,001 characters past the cap, six sections reaching no passage at all; its Pattern score is 10 of 100, almost all of it citation formats in the references, and the swap test finds 3 of 26 passages generic ([HTML](examples/wikipedia-llm.html), [Markdown](examples/wikipedia-llm.md), [JSON](examples/wikipedia-llm.json));

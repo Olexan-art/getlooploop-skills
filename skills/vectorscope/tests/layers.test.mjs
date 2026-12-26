@@ -70,7 +70,7 @@ test("html: the waterfall chart, the removals table and the section map", async 
   for (const before of ['id="h-strip"', 'id="checks"', 'id="h-groups"', 'id="h-passages"', 'id="h-side"']) {
     assert.ok(html.indexOf(before) > 0 && html.indexOf(before) < at, `${before} comes before the losses panel`);
   }
-  assert.ok(at < html.indexOf('aria-label="Closing"'));
+  assert.ok(at < html.indexOf('id="method"'));
   const fold = html.slice(at, html.indexOf("</summary>", at));
   assert.match(fold, /<details class="fold"><summary>/, "a native <details>, closed: no open attribute");
   assert.ok(fold.includes("Where the text goes") && fold.includes("Куди дівається текст"));
@@ -167,7 +167,7 @@ test("compare: the cross-page loss table and each page's waterfall", async () =>
   assert.equal((html.match(/<svg class="wf"/g) || []).length, 2);
   // 2.103: the table and both pages' waterfalls sit in one folded panel at the end, each page folded too.
   const at = html.indexOf('id="losses"');
-  assert.ok(at > html.indexOf('id="h-each"') && at > html.indexOf('id="topics"') && at < html.indexOf('aria-label="Closing"'));
+  assert.ok(at > html.indexOf('id="h-each"') && at > html.indexOf('id="topics"') && at < html.indexOf('id="method"'));
   assert.match(html.slice(at, at + 400), /<details class="fold"><summary>/);
   assert.ok(html.slice(at).includes("characters past the cap across the pages"));
   assert.equal((html.match(/<details class="fold-page">/g) || []).length, 2);

@@ -79,5 +79,6 @@ Each page's counts and blocked crawlers; the topic × page table (passages and c
 
 **reading.json** (`getlooploop/vectorscope-skill-reading@1`)
 
+- `readAt` (2.117): when read.mjs read the page, ISO 8601. The report shows it under the address; the export carries it (`null` for an older reading).
 - Added after v1: `technical`, `robots`, `layout`; `losses` (2.102: waterfall, passage placement, removals, section map); `headers` (2.109: response headers, null for a saved copy); `accessibility` (2.109: images and alt text, heading order); `sections` (2.111: kept text by section, intro marked, read by the Pattern score; without it the report shows "read again" instead of a score); `render` (with `--render`).
 - Passages are unchanged from v1. lens still accepts a v1 reading (for example as a baseline) and skips the checks that need the new fields.

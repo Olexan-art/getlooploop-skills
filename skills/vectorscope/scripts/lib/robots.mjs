@@ -10,10 +10,13 @@ export const MAX_ROBOTS_BYTES = 500 * 1024;
 
 /**
  * The crawlers the report checks, with their robots.txt product tokens as each vendor documents
- * them (sources in SKILL.md). `kind`: "search" builds an assistant's search index, "user" fetches
- * a page when a person asks, "training" collects model-training data, "index" is a web search
- * engine whose index assistants answer from.
+ * them (sources in references/checks.md). `kind`: "search" builds an assistant's search index,
+ * "user" fetches a page when a person asks, "training" collects model-training data, "index" is a
+ * web search engine whose index assistants answer from.
  * `honours`: false where the vendor says robots.txt may not apply to that fetcher.
+ * `tokenOnly`: true where the name exists only in robots.txt: no crawler sends it, so it is never
+ * in a server log.
+ * `follows`: the token whose rules the vendor says it obeys when robots.txt does not name it.
  */
 export const AI_BOTS = [
   { token: "OAI-SearchBot", vendor: "OpenAI", kind: "search", honours: true },
@@ -24,9 +27,24 @@ export const AI_BOTS = [
   { token: "ClaudeBot", vendor: "Anthropic", kind: "training", honours: true },
   { token: "PerplexityBot", vendor: "Perplexity", kind: "search", honours: true },
   { token: "Perplexity-User", vendor: "Perplexity", kind: "user", honours: false },
-  { token: "Google-Extended", vendor: "Google", kind: "training", honours: true },
   { token: "Googlebot", vendor: "Google", kind: "index", honours: true },
+  { token: "Google-Agent", vendor: "Google", kind: "user", honours: false },
+  { token: "Google-GeminiNotebook", vendor: "Google", kind: "user", honours: false },
+  { token: "Google-Extended", vendor: "Google", kind: "training", honours: true, tokenOnly: true },
   { token: "Bingbot", vendor: "Microsoft", kind: "index", honours: true },
+  { token: "Applebot", vendor: "Apple", kind: "index", honours: true, follows: "Googlebot" },
+  { token: "Applebot-Extended", vendor: "Apple", kind: "training", honours: true, tokenOnly: true },
+  { token: "meta-webindexer", vendor: "Meta", kind: "search", honours: true },
+  { token: "meta-externalfetcher", vendor: "Meta", kind: "user", honours: false },
+  { token: "meta-externalagent", vendor: "Meta", kind: "training", honours: true },
+  { token: "Amzn-SearchBot", vendor: "Amazon", kind: "search", honours: true },
+  { token: "Amzn-User", vendor: "Amazon", kind: "user", honours: false },
+  { token: "Amazonbot", vendor: "Amazon", kind: "training", honours: true },
+  { token: "DuckAssistBot", vendor: "DuckDuckGo", kind: "user", honours: true },
+  { token: "MistralAI-Index", vendor: "Mistral AI", kind: "search", honours: true },
+  { token: "MistralAI-User", vendor: "Mistral AI", kind: "user", honours: true },
+  { token: "MistralAI-Training", vendor: "Mistral AI", kind: "training", honours: true },
+  { token: "YouBot", vendor: "You.com", kind: "search", honours: true },
   { token: "CCBot", vendor: "Common Crawl", kind: "training", honours: true },
 ];
 
@@ -66,16 +84,16 @@ export function parseRobots(text) {
 
 /**
  * The rules that apply to one product token: every group naming it (case-insensitively),
- * combined; else every "*" group, combined; else none.
+ * combined; else the groups of the token it `follows`, when its vendor documents one; else every
+ * "*" group, combined; else none. `group` is the name whose rules were used.
  */
-export function rulesFor(groups, token) {
-  const wanted = token.toLowerCase();
-  const own = groups.filter((group) => group.agents.includes(wanted));
-  const chosen = own.length ? own : groups.filter((group) => group.agents.includes("*"));
-  return {
-    group: own.length ? token : chosen.length ? "*" : null,
-    rules: chosen.flatMap((group) => group.rules),
-  };
+export function rulesFor(groups, token, follows = null) {
+  for (const name of [token, follows, "*"]) {
+    if (!name) continue;
+    const chosen = groups.filter((group) => group.agents.includes(name.toLowerCase()));
+    if (chosen.length) return { group: name, rules: chosen.flatMap((group) => group.rules) };
+  }
+  return { group: null, rules: [] };
 }
 
 /** Normalise percent-encoding so "/caf%C3%A9" and "/café" compare equal. */
@@ -130,7 +148,7 @@ export function judgeBots(text, url, bots = AI_BOTS) {
   const groups = parseRobots(text);
   const path = pathOf(url);
   return bots.map((bot) => {
-    const { group, rules } = rulesFor(groups, bot.token);
+    const { group, rules } = rulesFor(groups, bot.token, bot.follows);
     const verdict = judgePath(rules, path);
     return { ...bot, allowed: verdict.allowed, rule: verdict.rule, group };
   });
